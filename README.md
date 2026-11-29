@@ -18,6 +18,10 @@ URControl Qt main window
 
 URControl Qt streaming effects
 
+![URControl Qt input effects](Screenshots/InputEffects.png)
+
+URControl Qt input effects
+
 ## Requirements
 
 - Linux with ALSA and access to the interface's RawMIDI device.

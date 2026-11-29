@@ -18,6 +18,10 @@ URControl Qt - приложение на C++17 и Qt Widgets, которое в�
 
 URControl Qt streaming effects
 
+![URControl Qt input effects](Screenshots/InputEffects.png)
+
+URControl Qt input effects
+
 ## Требования
 
 - Linux с ALSA и доступом к устройству RawMIDI аудиоинтерфейса.
