@@ -16,6 +16,7 @@
 
 #include <QSettings>
 #include <QFileInfo>
+#include <QStandardPaths>
 #include <QMessageBox>
 #include <QVBoxLayout>
 #include <QMetaObject>
@@ -67,8 +68,20 @@ constexpr MeterRoute kMeterRouting[2][MeterGroupCount] = {
     }
 };
 
-constexpr const char* kConfigPath = "./devices.ini";
-constexpr const char* kLastsPath = "./lasts";
+static QString userConfigPath(const QString &fileName)
+{
+    return QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+            + QStringLiteral("/urcontrol-qt/") + fileName;
+}
+
+static QString devicesConfigPath()
+{
+    const QString path = userConfigPath(QStringLiteral("devices.ini"));
+    if (QFileInfo::exists(path))
+        return path;
+
+    return QStringLiteral(":/devices.ini");
+}
 constexpr int kMaxInputs = 6;
 constexpr int kInitialReadTimeoutMs = 700;
 constexpr int kMix1KnobRole = Qt::UserRole + 1;
@@ -181,15 +194,16 @@ MainWindow::~MainWindow()
 
 bool MainWindow::loadModels()
 {
-    QSettings settings(kConfigPath, QSettings::IniFormat);
-    if (!QFileInfo::exists(kConfigPath))
+    const QString configPath = devicesConfigPath();
+    QSettings settings(configPath, QSettings::IniFormat);
+    if (!QFileInfo::exists(configPath))
     {
-        QMessageBox::warning(this, tr("Devices configuration"), tr("File ./devices.ini don't exists"));
+        QMessageBox::warning(this, tr("Devices configuration"), tr("File ./devices.ini don't exists").replace(QStringLiteral("./devices.ini"), configPath));
         return false;
     }
     if (!settings.childGroups().size())
     {
-        QMessageBox::warning(this, tr("Devices configuration"), tr("Devices is not found in ./devices.ini"));
+        QMessageBox::warning(this, tr("Devices configuration"), tr("Devices is not found in ./devices.ini").replace(QStringLiteral("./devices.ini"), configPath));
         return false;
     }
     for (size_t i = 0; i < settings.childGroups().size(); i++)
@@ -219,7 +233,7 @@ bool MainWindow::loadModels()
 
 void MainWindow::restoreLastSelection()
 {
-    QSettings lasts(kLastsPath, QSettings::IniFormat);
+    QSettings lasts(userConfigPath(QStringLiteral("lasts")), QSettings::IniFormat);
     const QString model = lasts.value("Device").toString();
     const int index = ui->modelComboBox->findText(model);
     if (index >= 0)
@@ -237,7 +251,7 @@ void MainWindow::restoreLastSelection()
 void MainWindow::refreshPorts()
 {
     const QString selected = ui->midiPortComboBox->currentData().toString();
-    QSettings lasts(kLastsPath, QSettings::IniFormat);
+    QSettings lasts(userConfigPath(QStringLiteral("lasts")), QSettings::IniFormat);
     const QString last = lasts.value("Port").toString();
     const QSignalBlocker blocker(ui->midiPortComboBox);
     ui->midiPortComboBox->clear();
@@ -259,7 +273,7 @@ void MainWindow::saveLastSelection()
 {
     if (!initialization)
     {
-        QSettings lasts(kLastsPath, QSettings::IniFormat);
+        QSettings lasts(userConfigPath(QStringLiteral("lasts")), QSettings::IniFormat);
         lasts.setValue("Device", ui->modelComboBox->currentText());
         lasts.setValue("Port", ui->midiPortComboBox->currentData().toString());
         lasts.setValue("AutoConnect", ui->autoconnect->isChecked());
