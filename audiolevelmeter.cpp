@@ -4,6 +4,7 @@
 #include <QPaintEvent>
 #include <QFontMetrics>
 #include <QLinearGradient>
+#include <QPalette>
 
 #include <algorithm>
 #include <cmath>
@@ -103,7 +104,7 @@ void AudioLevelMeter::paintEvent(QPaintEvent* event)
     const auto drawMeter = [&](const QRectF& track, float amplitude, float peakAmplitude)
     {
         painter.setPen(Qt::NoPen);
-        painter.setBrush(QColor(38, 42, 48));
+        painter.setBrush(palette().midlight());
         painter.drawRoundedRect(track, 3, 3);
 
         if (amplitude > 0.0f)
@@ -143,7 +144,7 @@ void AudioLevelMeter::paintEvent(QPaintEvent* event)
                 const qreal y = yForDb(peakDb);
 
                 painter.save();
-                painter.setPen(QPen(QColor(245, 245, 245), 1.5));
+                painter.setPen(QPen(palette().windowText().color(), 1.5));
 
                 painter.drawLine(QPointF(track.left() + 0.5, y), QPointF(track.right() - 0.5, y));
 
@@ -152,7 +153,7 @@ void AudioLevelMeter::paintEvent(QPaintEvent* event)
         }
     };
 
-    painter.setPen(QColor(180, 186, 193));
+    painter.setPen(palette().windowText().color());
 
     if (m_mono)
     {
@@ -160,7 +161,7 @@ void AudioLevelMeter::paintEvent(QPaintEvent* event)
 
         drawMeter(track, std::max(m_leftLevel, m_rightLevel), std::max(m_leftPeak, m_rightPeak));
 
-        painter.setPen(QColor(180, 186, 193));
+        painter.setPen(palette().windowText().color());
         painter.drawText(QRectF(6.0, 2.0, 25.0, 16.0), Qt::AlignCenter, QStringLiteral("M"));
     }
     else
@@ -171,14 +172,14 @@ void AudioLevelMeter::paintEvent(QPaintEvent* event)
         drawMeter(leftTrack, m_leftLevel, m_leftPeak);
         drawMeter(rightTrack, m_rightLevel, m_rightPeak);
 
-        painter.setPen(QColor(180, 186, 193));
+        painter.setPen(palette().windowText().color());
 
         painter.drawText(QRectF(6.0, 2.0, 11.0, 16.0), Qt::AlignCenter, QStringLiteral("L"));
 
         painter.drawText(QRectF(20.0, 2.0, 11.0, 16.0), Qt::AlignCenter, QStringLiteral("R"));
     }
 
-    painter.setPen(QColor(180, 186, 193));
+    painter.setPen(palette().windowText().color());
 
     const QFontMetrics fm(font());
     const int ticks[] = {0, -3, -6, -12, -20, -30, -40, -60};
