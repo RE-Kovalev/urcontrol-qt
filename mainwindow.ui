@@ -13,6 +13,10 @@
   <property name="windowTitle">
    <string>URControl</string>
   </property>
+  <property name="windowIcon">
+   <iconset resource="resources.qrc">
+    <normaloff>:/icons/urcontrol.png</normaloff>:/icons/urcontrol.png</iconset>
+  </property>
   <property name="locale">
    <locale language="English" country="UnitedStates"/>
   </property>
@@ -102,8 +106,8 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>903</width>
-             <height>708</height>
+             <width>899</width>
+             <height>695</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_5" stretch="0,0,0,0,0,0">
@@ -319,8 +323,8 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>903</width>
-             <height>708</height>
+             <width>899</width>
+             <height>695</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,0,0,0">
@@ -556,6 +560,8 @@
    <container>1</container>
   </customwidget>
  </customwidgets>
- <resources/>
+ <resources>
+  <include location="resources.qrc"/>
+ </resources>
  <connections/>
 </ui>

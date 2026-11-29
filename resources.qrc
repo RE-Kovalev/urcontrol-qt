@@ -1,0 +1,5 @@
+<RCC>
+    <qresource prefix="/">
+        <file>icons/urcontrol.png</file>
+    </qresource>
+</RCC>
