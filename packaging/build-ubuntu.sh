@@ -7,7 +7,7 @@ apt-get update
 apt-get install -y build-essential cmake ninja-build pkg-config \
     libasound2-dev qt6-base-dev qt6-tools-dev qt6-tools-dev-tools \
     qt6-l10n-tools desktop-file-utils dpkg-dev curl ca-certificates \
-    libgl1-mesa-dev
+    libgl1-mesa-dev file
 
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
     -DCMAKE_INSTALL_PREFIX=/usr -DQT_DEFAULT_MAJOR_VERSION=6 \
