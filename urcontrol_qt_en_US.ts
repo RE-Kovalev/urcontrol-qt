@@ -2,6 +2,335 @@
 <!DOCTYPE TS>
 <TS version="2.1" language="en_US">
 <context>
+    <name>ChannelStrip</name>
+    <message>
+        <location filename="channelstrip.ui" line="14"/>
+        <location filename="channelstrip.ui" line="22"/>
+        <source>Channel Strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="30"/>
+        <source>MORPHING</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="47"/>
+        <location filename="channelstrip.ui" line="78"/>
+        <location filename="channelstrip.ui" line="161"/>
+        <location filename="channelstrip.ui" line="192"/>
+        <location filename="channelstrip.ui" line="223"/>
+        <location filename="channelstrip.ui" line="254"/>
+        <location filename="channelstrip.ui" line="295"/>
+        <location filename="channelstrip.ui" line="326"/>
+        <location filename="channelstrip.ui" line="357"/>
+        <location filename="channelstrip.ui" line="437"/>
+        <location filename="channelstrip.ui" line="468"/>
+        <location filename="channelstrip.ui" line="499"/>
+        <location filename="channelstrip.ui" line="530"/>
+        <location filename="channelstrip.ui" line="561"/>
+        <location filename="channelstrip.ui" line="592"/>
+        <location filename="channelstrip.ui" line="623"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="61"/>
+        <source>OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="93"/>
+        <source>Compressor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="102"/>
+        <source>COMP</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="111"/>
+        <source>KNEE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="122"/>
+        <source>Soft</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="127"/>
+        <source>Medium</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="132"/>
+        <source>Hard</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="144"/>
+        <source>ATTACK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="175"/>
+        <source>RELEASE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="206"/>
+        <source>RATIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="237"/>
+        <source>COMP DRIVE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="269"/>
+        <source>SIDE CHAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="278"/>
+        <location filename="channelstrip.ui" line="606"/>
+        <source>Q</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="309"/>
+        <location filename="channelstrip.ui" line="420"/>
+        <location filename="channelstrip.ui" line="451"/>
+        <location filename="channelstrip.ui" line="482"/>
+        <source>F</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="340"/>
+        <location filename="channelstrip.ui" line="513"/>
+        <location filename="channelstrip.ui" line="544"/>
+        <location filename="channelstrip.ui" line="575"/>
+        <source>G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="372"/>
+        <source>Equalizer</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="381"/>
+        <source>EQ</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="391"/>
+        <source>LOW</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="401"/>
+        <source>MID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.ui" line="411"/>
+        <source>HIGH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="channelstrip.cpp" line="9"/>
+        <source>Channel Strip - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Clean</name>
+    <message>
+        <location filename="clean.ui" line="14"/>
+        <source>Clean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="22"/>
+        <source>Amplifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="30"/>
+        <source>VOLUME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="47"/>
+        <location filename="clean.ui" line="78"/>
+        <location filename="clean.ui" line="109"/>
+        <location filename="clean.ui" line="140"/>
+        <location filename="clean.ui" line="171"/>
+        <location filename="clean.ui" line="202"/>
+        <location filename="clean.ui" line="233"/>
+        <location filename="clean.ui" line="283"/>
+        <location filename="clean.ui" line="400"/>
+        <location filename="clean.ui" line="473"/>
+        <location filename="clean.ui" line="504"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="61"/>
+        <source>DISTORTION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="92"/>
+        <source>BLEND</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="123"/>
+        <source>TREBLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="154"/>
+        <source>MIDDLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="185"/>
+        <source>BASS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="216"/>
+        <source>PRESENCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="248"/>
+        <source>Cabinet and output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="257"/>
+        <source>GATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="266"/>
+        <source>GATE LEVEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="297"/>
+        <source>SP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="308"/>
+        <source>BS 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="313"/>
+        <source>AC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="318"/>
+        <source>AC 1x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="323"/>
+        <source>AC 4x10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="328"/>
+        <source>BC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="333"/>
+        <source>AM 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="338"/>
+        <source>YC 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="343"/>
+        <source>JC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="355"/>
+        <source>MIC POSITION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="366"/>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="371"/>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="383"/>
+        <source>OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="415"/>
+        <source>Modulation</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="423"/>
+        <source>MODE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="434"/>
+        <source>Chorus</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="439"/>
+        <source>Off</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="444"/>
+        <source>Vibrato</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="456"/>
+        <source>SPEED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.ui" line="487"/>
+        <source>DEPTH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="clean.cpp" line="9"/>
+        <source>Clean - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Compressor</name>
     <message>
         <location filename="compressor.ui" line="14"/>
@@ -82,6 +411,330 @@
     </message>
 </context>
 <context>
+    <name>Crunch</name>
+    <message>
+        <location filename="crunch.ui" line="14"/>
+        <source>Crunch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="22"/>
+        <source>Amplifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="30"/>
+        <source>AMP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="41"/>
+        <source>Normal</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="46"/>
+        <source>Bright</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="58"/>
+        <source>GAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="75"/>
+        <location filename="crunch.ui" line="106"/>
+        <location filename="crunch.ui" line="137"/>
+        <location filename="crunch.ui" line="168"/>
+        <location filename="crunch.ui" line="199"/>
+        <location filename="crunch.ui" line="249"/>
+        <location filename="crunch.ui" line="366"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="89"/>
+        <source>TREBLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="120"/>
+        <source>MIDDLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="151"/>
+        <source>BASS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="182"/>
+        <source>PRESENCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="214"/>
+        <source>Cabinet and output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="223"/>
+        <source>GATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="232"/>
+        <source>GATE LEVEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="263"/>
+        <source>SP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="274"/>
+        <source>BS 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="279"/>
+        <source>AC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="284"/>
+        <source>AC 1x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="289"/>
+        <source>AC 4x10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="294"/>
+        <source>BC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="299"/>
+        <source>AM 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="304"/>
+        <source>YC 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="309"/>
+        <source>JC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="321"/>
+        <source>MIC POSITION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="332"/>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="337"/>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.ui" line="349"/>
+        <source>OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="crunch.cpp" line="9"/>
+        <source>Crunch - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Drive</name>
+    <message>
+        <location filename="drive.ui" line="14"/>
+        <source>Drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="22"/>
+        <source>Amplifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="30"/>
+        <source>AMP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="41"/>
+        <source>Raw 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="46"/>
+        <source>Raw 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="51"/>
+        <source>Vintage 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="56"/>
+        <source>Vintage 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="61"/>
+        <source>Modern 1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="66"/>
+        <source>Modern 2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="78"/>
+        <source>GAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="95"/>
+        <location filename="drive.ui" line="126"/>
+        <location filename="drive.ui" line="157"/>
+        <location filename="drive.ui" line="188"/>
+        <location filename="drive.ui" line="219"/>
+        <location filename="drive.ui" line="250"/>
+        <location filename="drive.ui" line="300"/>
+        <location filename="drive.ui" line="417"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="109"/>
+        <source>MASTER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="140"/>
+        <source>TREBLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="171"/>
+        <source>MIDDLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="202"/>
+        <source>BASS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="233"/>
+        <source>PRESENCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="265"/>
+        <source>Cabinet and output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="274"/>
+        <source>GATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="283"/>
+        <source>GATE LEVEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="314"/>
+        <source>SP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="325"/>
+        <source>BS 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="330"/>
+        <source>AC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="335"/>
+        <source>AC 1x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="340"/>
+        <source>AC 4x10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="345"/>
+        <source>BC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="350"/>
+        <source>AM 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="355"/>
+        <source>YC 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="360"/>
+        <source>JC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="372"/>
+        <source>MIC POSITION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="383"/>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="388"/>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.ui" line="400"/>
+        <source>OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="drive.cpp" line="9"/>
+        <source>Drive - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>Gate</name>
     <message>
         <location filename="gate.ui" line="14"/>
@@ -133,6 +786,194 @@
     </message>
 </context>
 <context>
+    <name>InputEffects</name>
+    <message>
+        <location filename="inputeffects.ui" line="52"/>
+        <source>High-pass filter</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="inputeffects.ui" line="55"/>
+        <source>HPF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="inputeffects.ui" line="80"/>
+        <source>Invert input polarity (phase)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="inputeffects.ui" line="83"/>
+        <source>Ø</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="inputeffects.ui" line="110"/>
+        <source>Record the standard effect in the DAW as well as monitoring it</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="inputeffects.ui" line="113"/>
+        <source>FX REC</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>Lead</name>
+    <message>
+        <location filename="lead.ui" line="14"/>
+        <source>Lead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="22"/>
+        <source>Amplifier</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="30"/>
+        <source>AMP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="41"/>
+        <source>High</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="46"/>
+        <source>Low</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="58"/>
+        <source>GAIN</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="75"/>
+        <location filename="lead.ui" line="106"/>
+        <location filename="lead.ui" line="137"/>
+        <location filename="lead.ui" line="168"/>
+        <location filename="lead.ui" line="199"/>
+        <location filename="lead.ui" line="230"/>
+        <location filename="lead.ui" line="280"/>
+        <location filename="lead.ui" line="397"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="89"/>
+        <source>MASTER</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="120"/>
+        <source>TREBLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="151"/>
+        <source>MIDDLE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="182"/>
+        <source>BASS</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="213"/>
+        <source>PRESENCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="245"/>
+        <source>Cabinet and output</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="254"/>
+        <source>GATE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="263"/>
+        <source>GATE LEVEL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="294"/>
+        <source>SP TYPE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="305"/>
+        <source>BS 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="310"/>
+        <source>AC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="315"/>
+        <source>AC 1x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="320"/>
+        <source>AC 4x10</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="325"/>
+        <source>BC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="330"/>
+        <source>AM 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="335"/>
+        <source>YC 4x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="340"/>
+        <source>JC 2x12</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="352"/>
+        <source>MIC POSITION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="363"/>
+        <source>Center</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="368"/>
+        <source>Edge</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.ui" line="380"/>
+        <source>OUTPUT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="lead.cpp" line="9"/>
+        <source>Lead - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>MainWindow</name>
     <message>
         <location filename="mainwindow.ui" line="14"/>
@@ -161,7 +1002,7 @@
     </message>
     <message>
         <location filename="mainwindow.ui" line="76"/>
-        <location filename="mainwindow.cpp" line="362"/>
+        <location filename="mainwindow.cpp" line="378"/>
         <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
@@ -172,168 +1013,220 @@
     </message>
     <message>
         <location filename="mainwindow.ui" line="113"/>
-        <source>Streaming effects - only for Mix3</source>
+        <source>Input effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="120"/>
-        <location filename="mainwindow.ui" line="251"/>
-        <location filename="mainwindow.ui" line="343"/>
-        <location filename="mainwindow.ui" line="466"/>
+        <location filename="mainwindow.ui" line="140"/>
+        <location filename="mainwindow.ui" line="271"/>
+        <location filename="mainwindow.ui" line="380"/>
+        <location filename="mainwindow.ui" line="503"/>
         <source>REV-X</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="155"/>
-        <location filename="mainwindow.ui" line="378"/>
+        <location filename="mainwindow.ui" line="175"/>
+        <location filename="mainwindow.ui" line="415"/>
         <source>REV-X Send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="162"/>
-        <location filename="mainwindow.ui" line="385"/>
+        <location filename="mainwindow.ui" line="182"/>
+        <location filename="mainwindow.ui" line="422"/>
         <source>Headphones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="173"/>
+        <location filename="mainwindow.ui" line="193"/>
         <source>Channel mix</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="196"/>
-        <location filename="mainwindow.ui" line="415"/>
-        <location filename="mainwindow.cpp" line="669"/>
+        <location filename="mainwindow.ui" line="216"/>
+        <location filename="mainwindow.ui" line="452"/>
+        <location filename="mainwindow.cpp" line="685"/>
         <source>DAW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="213"/>
-        <location filename="mainwindow.ui" line="432"/>
-        <location filename="mainwindow.cpp" line="669"/>
+        <location filename="mainwindow.ui" line="233"/>
+        <location filename="mainwindow.ui" line="469"/>
+        <location filename="mainwindow.cpp" line="685"/>
         <source>Music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="230"/>
-        <location filename="mainwindow.ui" line="449"/>
-        <location filename="mainwindow.cpp" line="669"/>
+        <location filename="mainwindow.ui" line="250"/>
+        <location filename="mainwindow.ui" line="486"/>
+        <location filename="mainwindow.cpp" line="685"/>
         <source>Voice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="268"/>
-        <location filename="mainwindow.ui" line="483"/>
-        <location filename="mainwindow.cpp" line="689"/>
+        <location filename="mainwindow.ui" line="288"/>
+        <location filename="mainwindow.ui" line="520"/>
+        <location filename="mainwindow.cpp" line="705"/>
         <source>Main</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="289"/>
+        <location filename="mainwindow.ui" line="309"/>
         <source>Mix3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="310"/>
-        <source>Streaming effects</source>
+        <location filename="mainwindow.ui" line="330"/>
+        <source>Input / Streaming effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="396"/>
+        <location filename="mainwindow.ui" line="433"/>
         <source>Channel mixer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="104"/>
-        <location filename="mainwindow.cpp" line="363"/>
+        <location filename="mainwindow.cpp" line="114"/>
+        <location filename="mainwindow.cpp" line="379"/>
         <source>Disconnected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="174"/>
-        <location filename="mainwindow.cpp" line="179"/>
+        <location filename="mainwindow.cpp" line="187"/>
+        <location filename="mainwindow.cpp" line="192"/>
         <source>Devices configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="174"/>
+        <location filename="mainwindow.cpp" line="187"/>
         <source>File ./devices.ini don&apos;t exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="179"/>
+        <location filename="mainwindow.cpp" line="192"/>
         <source>Devices is not found in ./devices.ini</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="302"/>
-        <location filename="mainwindow.cpp" line="303"/>
+        <location filename="mainwindow.cpp" line="318"/>
+        <location filename="mainwindow.cpp" line="319"/>
         <source>Connection error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="311"/>
+        <location filename="mainwindow.cpp" line="327"/>
         <source>Disconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="312"/>
+        <location filename="mainwindow.cpp" line="328"/>
         <source>Connected: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="334"/>
+        <location filename="mainwindow.cpp" line="350"/>
         <source>Stopping parameter read...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="592"/>
+        <location filename="mainwindow.cpp" line="608"/>
         <source>Both Ducker DSP slots are already in use.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="629"/>
+        <location filename="mainwindow.cpp" line="645"/>
         <source>Only two of DAW, Music and Voice can use Ducker simultaneously.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="667"/>
-        <location filename="mainwindow.cpp" line="688"/>
-        <location filename="mainwindow.cpp" line="700"/>
-        <location filename="mainwindow.cpp" line="723"/>
+        <location filename="mainwindow.cpp" line="683"/>
+        <location filename="mainwindow.cpp" line="704"/>
+        <location filename="mainwindow.cpp" line="716"/>
+        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="807"/>
         <source>No Effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="592"/>
-        <location filename="mainwindow.cpp" line="629"/>
-        <location filename="mainwindow.cpp" line="667"/>
+        <location filename="mainwindow.cpp" line="608"/>
+        <location filename="mainwindow.cpp" line="645"/>
+        <location filename="mainwindow.cpp" line="683"/>
         <source>Ducker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="688"/>
+        <location filename="mainwindow.cpp" line="704"/>
         <source>M.B.Comp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="723"/>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Ch.Strip</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Clean</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Crunch</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Lead</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Drive</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="806"/>
+        <source>Pitch Fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="807"/>
         <source>Gate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="723"/>
+        <location filename="mainwindow.cpp" line="807"/>
         <source>Comp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="729"/>
-        <location filename="mainwindow.cpp" line="797"/>
+        <location filename="mainwindow.cpp" line="813"/>
+        <location filename="mainwindow.cpp" line="818"/>
+        <location filename="mainwindow.cpp" line="934"/>
         <source>Input %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="895"/>
+        <location filename="mainwindow.cpp" line="824"/>
+        <source>High-pass filter is unavailable on this input</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="853"/>
+        <source>%1 (FX %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="855"/>
+        <source>Standard effect %1 - Input %2</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="867"/>
+        <source>Streaming effect - Input %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1040"/>
         <source>Connected: no parameters to read</source>
         <translation type="unfinished"></translation>
     </message>
@@ -357,6 +1250,235 @@
     </message>
 </context>
 <context>
+    <name>PitchFix</name>
+    <message>
+        <location filename="pitchfix.ui" line="14"/>
+        <source>Pitch Fix</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="22"/>
+        <source>Pitch and formant</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="30"/>
+        <source>PITCH</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="50"/>
+        <location filename="pitchfix.ui" line="84"/>
+        <location filename="pitchfix.ui" line="539"/>
+        <location filename="pitchfix.ui" line="573"/>
+        <location filename="pitchfix.ui" line="607"/>
+        <location filename="pitchfix.ui" line="644"/>
+        <location filename="pitchfix.ui" line="681"/>
+        <source>?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="64"/>
+        <source>FORMANT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="99"/>
+        <source>CORRECTION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="109"/>
+        <source>MIDI CONTROL</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="119"/>
+        <source>REAL TIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="129"/>
+        <source>Scale</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="137"/>
+        <source>KEY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="148"/>
+        <location filename="pitchfix.ui" line="283"/>
+        <source>C</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="153"/>
+        <location filename="pitchfix.ui" line="302"/>
+        <source>C#</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="158"/>
+        <location filename="pitchfix.ui" line="321"/>
+        <source>D</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="163"/>
+        <location filename="pitchfix.ui" line="340"/>
+        <source>D#</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="168"/>
+        <location filename="pitchfix.ui" line="359"/>
+        <source>E</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="173"/>
+        <location filename="pitchfix.ui" line="378"/>
+        <source>F</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="178"/>
+        <location filename="pitchfix.ui" line="397"/>
+        <source>F#</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="183"/>
+        <location filename="pitchfix.ui" line="416"/>
+        <source>G</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="188"/>
+        <location filename="pitchfix.ui" line="435"/>
+        <source>G#</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="193"/>
+        <location filename="pitchfix.ui" line="454"/>
+        <source>A</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="198"/>
+        <location filename="pitchfix.ui" line="473"/>
+        <source>A#</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="203"/>
+        <location filename="pitchfix.ui" line="492"/>
+        <source>B</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="215"/>
+        <source>SCALE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="226"/>
+        <source>Custom</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="231"/>
+        <source>Single</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="236"/>
+        <source>Major</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="241"/>
+        <source>Natural Minor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="246"/>
+        <source>Harmonic Minor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="251"/>
+        <source>Melodic Minor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="256"/>
+        <source>Pentatonic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="261"/>
+        <source>Chromatic</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="274"/>
+        <source>Notes</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="511"/>
+        <source>Correction settings</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="519"/>
+        <source>NOTE LOW LIMIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="553"/>
+        <source>NOTE HIGH LIMIT</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="587"/>
+        <source>MIX</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="621"/>
+        <source>SPEED</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.ui" line="658"/>
+        <source>TOLERANCE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="pitchfix.cpp" line="9"/>
+        <source>Pitch Fix - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>StandardEffectEditor</name>
+    <message>
+        <location filename="standardeffecteditor.cpp" line="84"/>
+        <source>Unknown ID</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="standardeffecteditor.cpp" line="109"/>
+        <source>Unknown parameter or invalid choices</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StreamingEffects</name>
     <message>
         <location filename="streamingeffects.ui" line="14"/>
@@ -364,12 +1486,27 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="streamingeffects.ui" line="38"/>
+        <location filename="streamingeffects.ui" line="52"/>
+        <source>⏻</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="streamingeffects.ui" line="55"/>
+        <source>Enable or bypass the selected effect</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="streamingeffects.ui" line="83"/>
+        <source>Open or close the effect editor</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="streamingeffects.ui" line="86"/>
         <source>E</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="streamingeffects.ui" line="48"/>
+        <location filename="streamingeffects.ui" line="96"/>
         <source>None</source>
         <translation type="unfinished"></translation>
     </message>

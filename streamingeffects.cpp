@@ -57,10 +57,13 @@ StreamingEffects::StreamingEffects(QWidget *parent)
 
                 edited = editor;
                 ui->editButton->setChecked(true);
-                connect(editor, &QObject::destroyed, this, [this]()
+                connect(editor, &QDialog::finished, this, [this, editor]()
                 {
-                    if (!edited)
+                    if (edited == editor)
+                    {
+                        edited.clear();
                         ui->editButton->setChecked(false);
+                    }
                 });
                 edited->setAttribute(Qt::WA_DeleteOnClose);
                 edited->setModal(false);
