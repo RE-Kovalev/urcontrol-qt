@@ -1,9 +1,17 @@
 #include "mainwindow.h"
 #include "streamingeffects.h"
+#include "inputeffects.h"
 #include "gate.h"
 #include "compressor.h"
 #include "ducker.h"
 #include "mbcompressor.h"
+#include "standardeffecteditor.h"
+#include "channelstrip.h"
+#include "clean.h"
+#include "crunch.h"
+#include "lead.h"
+#include "drive.h"
+#include "pitchfix.h"
 #include "./ui_mainwindow.h"
 
 #include <QSettings>
@@ -14,7 +22,9 @@
 #include <QDebug>
 #include <algorithm>
 #include <QCheckBox>
+#include <QPushButton>
 #include <QSignalBlocker>
+#include <QVariant>
 #include <memory>
 
 #include "midiport.h"
@@ -135,9 +145,12 @@ MainWindow::MainWindow(QWidget *parent)
     {
         updateMixerInputs(ui->inputChannels1, 1);
         updateMixerInputs(ui->inputChannels3, 3);
-        updateStreamingEffects(ui->inputStreamingEffects3Area, 3);
+        updateInputEffects(ui->inputEffects1, 1);
+        updateInputEffects(ui->inputEffects3, 3);
         updateMixerRevs(ui->inputRev1, 1);
         updateMixerRevs(ui->inputRev3, 3);
+        alignInputColumns(ui->inputEffects1, ui->inputRev1, ui->inputChannels1);
+        alignInputColumns(ui->inputEffects3, ui->inputRev3, ui->inputChannels3);
         if (ui->autoconnect->isChecked())
             connectDevice();
     }
@@ -265,9 +278,12 @@ void MainWindow::on_modelComboBox_currentTextChanged(const QString &arg1)
 {
     updateMixerInputs(ui->inputChannels1, 1);
     updateMixerInputs(ui->inputChannels3, 3);
-    updateStreamingEffects(ui->inputStreamingEffects3Area, 3);
+    updateInputEffects(ui->inputEffects1, 1);
+    updateInputEffects(ui->inputEffects3, 3);
     updateMixerRevs(ui->inputRev1, 1);
     updateMixerRevs(ui->inputRev3, 3);
+    alignInputColumns(ui->inputEffects1, ui->inputRev1, ui->inputChannels1);
+    alignInputColumns(ui->inputEffects3, ui->inputRev3, ui->inputChannels3);
 
     ui->DAW1->setFaderDisabled(hasMix1Knob());
 
@@ -701,7 +717,75 @@ void MainWindow::configureStaticStreamingEffects()
     ui->REV_XSE3->setEffectAvailable(false);
 }
 
-void MainWindow::updateStreamingEffects(QHBoxLayout* area, int mix)
+void MainWindow::alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QHBoxLayout* mixer)
+{
+    // Keep the three existing mixer rows aligned with the new input controls.
+    if (effects->count() != reverb->count() || effects->count() != mixer->count())
+        return;
+
+    reverb->setSpacing(effects->spacing());
+    mixer->setSpacing(effects->spacing());
+    for (int i = 0; i < effects->count(); ++i)
+    {
+        QWidget* widgets[] = {effects->itemAt(i)->widget(), reverb->itemAt(i)->widget(), mixer->itemAt(i)->widget()};
+        int width = 0;
+        for (QWidget* widget : widgets)
+            if (widget)
+                width = std::max(width, std::max(widget->sizeHint().width(), widget->minimumSizeHint().width()));
+
+        for (QWidget* widget : widgets)
+            if (widget)
+                widget->setFixedWidth(width);
+    }
+}
+
+void MainWindow::bindInputSwitch(QPushButton* button, const char* name, uint8_t channel)
+{
+    const urc_parameter* parameter = urc_find_parameter("mixer", name);
+    button->setEnabled(false);
+    if (!parameter)
+        return;
+
+    const QPointer<QPushButton> target(button);
+    // A switch stays disabled until the device reports its actual value.
+    registerBinding(parameter, channel, button,
+                    [target](int32_t value)
+                    {
+                        if (!target)
+                            return;
+
+                        const QSignalBlocker blocker(target.data());
+                        target->setChecked(value != 0);
+                        target->setProperty("confirmedValue", value != 0);
+                        target->setEnabled(true);
+                    });
+
+    connect(button, &QPushButton::toggled, this,
+            [this, target, parameter, channel](bool checked)
+            {
+                if (!target)
+                    return;
+
+                urc_device* device = Device::get();
+                if (device && !disconnectRequested && !reader)
+                {
+                    const int result = urc_change_parameter(device, parameter->id, checked ? 1 : 0, channel);
+                    if (result == URC_OK)
+                    {
+                        applyIncomingParameter(parameter->id, channel, checked ? 1 : 0);
+                        return;
+                    }
+
+                    qWarning() << "Input switch:" << parameter->name
+                               << "channel" << channel << urc_strerror(result);
+                }
+
+                const QSignalBlocker blocker(target.data());
+                target->setChecked(target->property("confirmedValue").toBool());
+            });
+}
+
+void MainWindow::updateInputEffects(QHBoxLayout* area, int mix)
 {
     if (initialization || !area || (mix != 1 && mix != 3))
         return;
@@ -712,7 +796,6 @@ void MainWindow::updateStreamingEffects(QHBoxLayout* area, int mix)
         delete item;
     }
 
-    // Drop bindings for destroyed input widgets. Static widgets remain registered.
     bindings.erase(std::remove_if(bindings.begin(), bindings.end(),
                                   [](const ParameterBinding& binding)
                                   {
@@ -720,13 +803,68 @@ void MainWindow::updateStreamingEffects(QHBoxLayout* area, int mix)
                                   }),
                    bindings.end());
 
-    const QStringList variants = {tr("No Effect"), tr("Gate"), tr("Comp")};
+    const QStringList standardVariants = {tr("No Effect"), tr("Ch.Strip"), tr("Clean"), tr("Crunch"), tr("Lead"), tr("Drive"), tr("Pitch Fix")};
+    const QStringList streamingVariants = {tr("No Effect"), tr("Gate"), tr("Comp")};
     const int inputCount = ui->modelComboBox->currentData().toInt();
     for (int input = 0; input < inputCount; ++input)
     {
-        auto* effect = new StreamingEffects(area->parentWidget());
+        auto* block = new InputEffects(area->parentWidget());
+        block->setObjectName(QStringLiteral("InputEffects%1_%2").arg(mix).arg(input + 1));
+        block->setToolTip(tr("Input %1").arg(input + 1));
+        block->setStreamingVisible(mix == 3);
+        area->addWidget(block);
+
+        const uint8_t channel = static_cast<uint8_t>(input);
+        const QString title = tr("Input %1").arg(input + 1);
+
+        // InputHPF is only supported on the first four inputs.
+        if (input < 4)
+            bindInputSwitch(block->hpfButton(), "InputHPF", channel);
+        else
+            block->hpfButton()->setToolTip(tr("High-pass filter is unavailable on this input"));
+        bindInputSwitch(block->phaseButton(), "InputInvertPhase", channel);
+        bindInputSwitch(block->fxRecButton(), "InputFXRec", channel);
+
+        const StreamingEffects::EditorFactory standardFactory = [this](int type, uint8_t channel, const QString& title, QWidget* parent) -> EffectEditor*
+        {
+            StandardEffectEditor* editor = nullptr;
+            switch (type)
+            {
+            case 1: editor = new ChannelStrip(channel, title, parent); break;
+            case 2: editor = new Clean(channel, title, parent); break;
+            case 3: editor = new Crunch(channel, title, parent); break;
+            case 4: editor = new Lead(channel, title, parent); break;
+            case 5: editor = new Drive(channel, title, parent); break;
+            case 6: editor = new PitchFix(channel, title, parent); break;
+            default: return nullptr;
+            }
+            connect(editor, &StandardEffectEditor::parameterChanged, this, &MainWindow::applyIncomingParameter);
+            return editor;
+        };
+
+        // Both standard input slots are shared by Mix 1 and Mix 3.
+        StreamingEffects* standardEffects[] = {block->standardEffect(), block->secondStandardEffect()};
+        const char* enabledNames[] = {"InputFX1Enabled", "InputFX2Enabled"};
+        const char* typeNames[] = {"InputFX1Type", "InputFX2Type"};
+        for (int slot = 0; slot < 2; ++slot)
+        {
+            auto* effect = standardEffects[slot];
+            effect->setObjectName(QStringLiteral("InputFX%1_Mix%2_%3").arg(slot + 1).arg(mix).arg(input + 1));
+            const QString slotTitle = tr("%1 (FX %2)").arg(title).arg(slot + 1);
+            effect->setChannel(channel, slotTitle);
+            effect->setToolTip(tr("Standard effect %1 - Input %2").arg(slot + 1).arg(input + 1));
+            effect->setEditorFactory(standardFactory);
+            effect->setVariants(standardVariants);
+            bindStreamingEffect(effect, enabledNames[slot], typeNames[slot], channel);
+        }
+
+        if (mix != 3)
+            continue;
+
+        auto* effect = block->streamingEffect();
         effect->setObjectName(QStringLiteral("InputSE%1_%2").arg(mix).arg(input + 1));
-        effect->setChannel(static_cast<uint8_t>(input), tr("Input %1").arg(input + 1));
+        effect->setChannel(channel, title);
+        effect->setToolTip(tr("Streaming effect - Input %1").arg(input + 1));
         effect->setMeterSlot(1, input < kMaxInputs ? kInputGateMeters[input] : -1);
         effect->setMeterSlot(2, input < kMaxInputs ? kInputCompressorMeters[input] : -1);
         effect->setEditorFactory([](int type, uint8_t channel, const QString& title, QWidget* parent) -> EffectEditor*
@@ -741,9 +879,8 @@ void MainWindow::updateStreamingEffects(QHBoxLayout* area, int mix)
                 return nullptr;
             }
         });
-        effect->setVariants(variants);
-        area->addWidget(effect);
-        bindStreamingEffect(effect, "InputFX3Enabled", "InputFX3Type", static_cast<uint8_t>(input));
+        effect->setVariants(streamingVariants);
+        bindStreamingEffect(effect, "InputFX3Enabled", "InputFX3Type", channel);
     }
 }
 
@@ -879,6 +1016,14 @@ void MainWindow::readInitialParameters()
     if (!Device::get()
     ||  reader)
         return;
+
+    for (InputEffects* block : findChildren<InputEffects*>())
+        for (QPushButton* button : {block->hpfButton(), block->phaseButton(), block->fxRecButton()})
+        {
+            const QSignalBlocker blocker(button);
+            button->setChecked(false);
+            button->setEnabled(false);
+        }
 
     QVector<ParameterReadRequest> requests;
     requests.reserve(bindings.size());

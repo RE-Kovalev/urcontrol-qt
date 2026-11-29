@@ -14,6 +14,7 @@
 #include "audioknob.h"
 
 class StreamingEffects;
+class QPushButton;
 
 QT_BEGIN_NAMESPACE
 namespace Ui {
@@ -103,7 +104,9 @@ private:
     void disconnectDevice();
     void updateMixerInputs(QHBoxLayout* inputChannels, int mix);
     void updateMixerRevs(QHBoxLayout* inputChannels, int mix);
-    void updateStreamingEffects(QHBoxLayout* inputChannels, int mix);
+    void updateInputEffects(QHBoxLayout* inputChannels, int mix);
+    void alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QHBoxLayout* mixer);
+    void bindInputSwitch(QPushButton* button, const char* name, uint8_t channel);
     void configureStaticStreamingEffects();
     void bindStreamingEffect(StreamingEffects* effect, const char* enabledName, const char* typeName, uint8_t channel);
     void bind(const char* paramGroupName, MixerChannel* mixerChannel, int mix = 1, int channel = 0);

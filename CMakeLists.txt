@@ -79,7 +79,15 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         parameterreader.cpp
         parameterapplier.h parameterapplier.cpp
         streamingeffects.h streamingeffects.cpp streamingeffects.ui
+        inputeffects.h inputeffects.cpp inputeffects.ui
         effecteditor.h effectprotocol.h
+        standardeffecteditor.h standardeffecteditor.cpp
+        channelstrip.h channelstrip.cpp channelstrip.ui
+        clean.h clean.cpp clean.ui
+        crunch.h crunch.cpp crunch.ui
+        lead.h lead.cpp lead.ui
+        drive.h drive.cpp drive.ui
+        pitchfix.h pitchfix.cpp pitchfix.ui
         gate.h gate.cpp gate.ui
         compressor.h compressor.cpp compressor.ui
         ducker.h ducker.cpp ducker.ui

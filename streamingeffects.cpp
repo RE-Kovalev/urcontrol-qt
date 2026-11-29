@@ -2,7 +2,6 @@
 #include "ui_streamingeffects.h"
 #include "effecteditor.h"
 
-#include <QCheckBox>
 #include <QComboBox>
 #include <QSignalBlocker>
 #include <QPushButton>
@@ -14,7 +13,7 @@ StreamingEffects::StreamingEffects(QWidget *parent)
 {
     ui->setupUi(this);
 
-    connect(ui->enabled, &QCheckBox::toggled, this, &StreamingEffects::effectEnabledChanged);
+    connect(ui->enabled, &QPushButton::toggled, this, &StreamingEffects::effectEnabledChanged);
 
     connect(ui->variants, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, [this](int index)
@@ -27,12 +26,12 @@ StreamingEffects::StreamingEffects(QWidget *parent)
                     variantIndex = index;
                 }
 
-                updateEditorButton();
                 updateEnabledControl();
+                updateEditorButton();
                 emit effectTypeChanged(ui->variants->itemData(index).toInt());
             }
         );
-    connect(ui->editButton, &QPushButton::released,
+    connect(ui->editButton, &QPushButton::clicked,
             this, [this]()
             {
                 if (edited)
@@ -41,16 +40,28 @@ StreamingEffects::StreamingEffects(QWidget *parent)
                     return;
                 }
 
-                if (!available 
+                if (!available
                 ||  !editorFactory)
+                {
+                    ui->editButton->setChecked(false);
                     return;
+                }
 
                 const int type = ui->variants->currentData().toInt();
                 EffectEditor* editor = editorFactory(type, protocolChannel, channelTitle, this);
                 if (!editor)
+                {
+                    ui->editButton->setChecked(false);
                     return;
+                }
 
                 edited = editor;
+                ui->editButton->setChecked(true);
+                connect(editor, &QObject::destroyed, this, [this]()
+                {
+                    if (!edited)
+                        ui->editButton->setChecked(false);
+                });
                 edited->setAttribute(Qt::WA_DeleteOnClose);
                 edited->setModal(false);
                 edited->show();
@@ -72,6 +83,7 @@ void StreamingEffects::closeEditor()
         edited->close();
         edited = nullptr;
     }
+    ui->editButton->setChecked(false);
 }
 
 void StreamingEffects::setChannel(uint8_t channel, const QString& channelName)
@@ -132,12 +144,14 @@ void StreamingEffects::setEffectEnabled(bool enabled)
 {
     confirmedEnabled = enabled;
     const QSignalBlocker blocker(ui->enabled);
-    ui->enabled->setChecked(enabled);
+    ui->enabled->setChecked(enabled && ui->variants->currentData().toInt() != 0);
     updateEditorButton();
 }
 void StreamingEffects::setEffectAvailable(bool value)
 {
     available = value;
+    if (!available)
+        closeEditor();
     ui->variants->setEnabled(available);
     updateEnabledControl();
     updateEditorButton();
@@ -147,13 +161,8 @@ void StreamingEffects::updateEnabledControl()
 {
     const bool canEnable = available && ui->variants->currentData().toInt() != 0;
 
-    if (!canEnable)
-    {
-        const QSignalBlocker blocker(ui->enabled);
-        ui->enabled->setChecked(false);
-    }
-
-    ui->editButton->setEnabled(canEnable);
+    const QSignalBlocker blocker(ui->enabled);
+    ui->enabled->setChecked(canEnable && confirmedEnabled);
     ui->enabled->setEnabled(canEnable);
 }
 
