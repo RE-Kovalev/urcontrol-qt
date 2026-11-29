@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=URControl Qt
+Comment=Control the DSP mixer of Steinberg UR-C audio interfaces
+Exec=urcontrol-qt
+Icon=urcontrol-qt
+Terminal=false
+Categories=AudioVideo;Audio;Mixer;

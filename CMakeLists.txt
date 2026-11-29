@@ -25,7 +25,7 @@ set(URCONTROL_LIBRARY
 add_custom_command(
     OUTPUT "${URCONTROL_LIBRARY}"
 
-    COMMAND "${MAKE_EXECUTABLE}"
+    COMMAND "${MAKE_EXECUTABLE}" liburcontrol.a
 
     WORKING_DIRECTORY "${URCONTROL_DIR}"
 
@@ -33,6 +33,7 @@ add_custom_command(
         "${URCONTROL_DIR}/Makefile"
         "${URCONTROL_DIR}/urcontrol.c"
         "${URCONTROL_DIR}/urcontrol_params.c"
+        "${URCONTROL_DIR}/urcontrol.h"
 
     COMMENT "Building urcontrol-c using its Makefile"
     VERBATIM
@@ -59,6 +60,7 @@ set(PROJECT_SOURCES
         mainwindow.cpp
         mainwindow.h
         mainwindow.ui
+        resources.qrc
         ${TS_FILES}
 )
 
@@ -158,4 +160,17 @@ if(QT_VERSION_MAJOR EQUAL 6)
     qt_finalize_executable(urcontrol-qt)
 endif()
 
-configure_file(devices.ini devices.ini COPYONLY)
+if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
+    install(FILES packaging/urcontrol-qt.desktop
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+    install(FILES icons/urcontrol.png
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/pixmaps
+        RENAME urcontrol-qt.png)
+    install(FILES LICENSE
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/urcontrol-qt)
+    install(FILES "${URCONTROL_DIR}/LICENSE"
+        DESTINATION ${CMAKE_INSTALL_DATADIR}/doc/urcontrol-qt
+        RENAME LICENSE.urcontrol-c)
+
+    include(packaging/CPackConfig.cmake)
+endif()

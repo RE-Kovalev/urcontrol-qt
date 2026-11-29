@@ -1,0 +1,101 @@
+name: Linux packages
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.format }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        format: [deb, rpm, appimage]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Determine package version
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_REF_TYPE" == tag ]]; then
+            version="${GITHUB_REF_NAME#v}"
+          else
+            version="$(sed -nE 's/^project\(urcontrol-qt VERSION ([0-9]+\.[0-9]+\.[0-9]+).*/\1/p' CMakeLists.txt)"
+          fi
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          echo "PACKAGE_VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Build in Ubuntu 22.04
+        if: matrix.format != 'rpm'
+        env:
+          FORMAT: ${{ matrix.format }}
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e PACKAGE_VERSION ubuntu:22.04 bash packaging/build-ubuntu.sh "$FORMAT"
+
+      - name: Create RPM in Fedora 44
+        if: matrix.format == 'rpm'
+        run: |
+          docker run --rm -v "$PWD:/src" -w /src \
+            -e PACKAGE_VERSION fedora:44 bash -euc '
+              dnf -y install gcc gcc-c++ make cmake ninja-build pkgconf-pkg-config \
+                alsa-lib-devel qt6-qtbase-devel qt6-qttools-devel \
+                rpm-build desktop-file-utils
+              cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release \
+                -DCMAKE_INSTALL_PREFIX=/usr -DQT_DEFAULT_MAJOR_VERSION=6 \
+                -DURCONTROL_PACKAGE_VERSION="$PACKAGE_VERSION"
+              cmake --build build --parallel
+              desktop-file-validate packaging/urcontrol-qt.desktop
+              cpack --config build/CPackConfig.cmake -G RPM -B /src/dist
+              rpm -qip dist/*.rpm
+              rpm -qlp dist/*.rpm
+              rpm -qpR dist/*.rpm
+            '
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: urcontrol-qt-${{ matrix.format }}
+          path: |
+            dist/*.deb
+            dist/*.rpm
+            dist/*.AppImage
+          if-no-files-found: error
+
+  release:
+    name: Publish GitHub Release
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: urcontrol-qt-*
+          path: dist
+          merge-multiple: true
+
+      - name: Publish packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          cd dist
+          sha256sum *.deb *.rpm *.AppImage > SHA256SUMS
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" *.deb *.rpm *.AppImage SHA256SUMS --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" *.deb *.rpm *.AppImage SHA256SUMS \
+              --verify-tag --generate-notes
+          fi

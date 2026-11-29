@@ -1,5 +1,6 @@
 <RCC>
     <qresource prefix="/">
         <file>icons/urcontrol.png</file>
+        <file>devices.ini</file>
     </qresource>
 </RCC>
