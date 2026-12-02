@@ -84,6 +84,7 @@ static QString devicesConfigPath()
 }
 constexpr int kMaxInputs = 6;
 constexpr int kInitialReadTimeoutMs = 700;
+constexpr int kPortProbeTimeoutMs = 500;
 constexpr int kMix1KnobRole = Qt::UserRole + 1;
 
 // Pending verification of streaming-effect level slots on UR22C
@@ -263,6 +264,13 @@ void MainWindow::refreshPorts()
     if (index < 0)
         index = ui->midiPortComboBox->findData(last);
 
+    // Nothing saved yet: prefer the UR-C mixer control port over the DIN port,
+    // which is listed first and never answers mixer queries.
+    for (int i = 0; index < 0 && i < ports.size(); i++)
+        if (ports.at(i).label.contains(QStringLiteral("Steinberg"))
+        &&  ports.at(i).label.endsWith(QStringLiteral("MIDI 2")))
+            index = i;
+
     if (index >= 0)
         ui->midiPortComboBox->setCurrentIndex(index);
 
@@ -334,6 +342,22 @@ void MainWindow::connectDevice()
         return;
     }
 
+    // UR-C interfaces expose two MIDI ports. Only the internal mixer port
+    // answers queries; the other is the DIN port, where queries vanish and
+    // writes would reach external gear. Prove the port before anything else.
+    if (!verifyControlPort())
+    {
+        Device::close();
+
+        QMessageBox::warning(this, tr("Connection error"),
+                             tr("%1 did not answer a mixer query.\n\n"
+                                "Select the mixer control port (usually \"… MIDI 2\"), "
+                                "not the DIN MIDI port, and make sure no other program "
+                                "is using it.").arg(QString::fromUtf8(port)));
+        statusBar()->showMessage(tr("No reply from mixer control port"));
+        return;
+    }
+
     ui->modelComboBox->setEnabled(false);
     ui->midiPortComboBox->setEnabled(false);
     ui->updateButton->setEnabled(false);
@@ -341,6 +365,17 @@ void MainWindow::connectDevice()
     ui->connectButton->setText(tr("Disconnect"));
     statusBar()->showMessage(tr("Connected: ") + QString::fromUtf8(port));
     readInitialParameters();
+}
+
+bool MainWindow::verifyControlPort()
+{
+    const urc_parameter* parameter = urc_find_parameter("mixer", "InputMix1Volume");
+    urc_device* device = Device::get();
+    if (!parameter || !device)
+        return false;
+
+    int32_t value = 0;
+    return urc_get_parameter(device, parameter->id, 0, kPortProbeTimeoutMs, &value) == URC_OK;
 }
 
 void MainWindow::disconnectDevice()
@@ -1131,39 +1166,34 @@ void MainWindow::onInitialReadFinished()
         return;
     }
 
-    // PCFX3Type/Enabled do not report historical Ducker DSP slot order.
-    // Disable all three channels before allowing new Ducker assignments.
-    const urc_parameter* duckerEnabledParam = urc_find_parameter("mixer", "PCFX3Enabled");
-    const urc_parameter* duckerTypeParam = urc_find_parameter("mixer", "PCFX3Type");
-    bool duckerResetSucceeded = duckerEnabledParam != nullptr && duckerTypeParam != nullptr;
-    if (urc_device* device = Device::get())
+    // Connecting must never change the hardware. If the initial read is
+    // incomplete, some controls show unread defaults: moving one would
+    // overwrite the real value, so keep the mixer locked until reconnect.
+    if (readFailed > 0)
     {
-        if (duckerEnabledParam)
-            for (uint8_t channel = 0; channel < duckerSlots.size(); channel++)
-            {
-                const int result = urc_change_parameter(device, duckerEnabledParam->id, 0, channel);
-                if (result == URC_OK)
-                    applyIncomingParameter(duckerEnabledParam->id, channel, 0);
-                else
-                    duckerResetSucceeded = false;
-            }
-
-        if (duckerTypeParam)
-            for (uint8_t channel = 0; channel < duckerSlots.size(); channel++)
-            {
-                const int result = urc_change_parameter(device, duckerTypeParam->id, 0, channel);
-                if (result == URC_OK)
-                    applyIncomingParameter(duckerTypeParam->id, channel, 0);
-                else
-                    duckerResetSucceeded = false;
-            }
+        statusBar()->showMessage(tr("Initial read incomplete: %1 of %2 parameters failed")
+                                     .arg(readFailed).arg(readFailed + readSucceeded));
+        QMessageBox::warning(this, tr("Initial read incomplete"),
+                             tr("%1 parameters could not be read from the device.\n\n"
+                                "The mixer stays locked so that controls showing unread values "
+                                "cannot overwrite your settings. Disconnect and connect again to retry.")
+                                 .arg(readFailed));
+        return;
     }
-    else
-        duckerResetSucceeded = false;
 
-    duckerMappingUncertain = !duckerResetSucceeded;
+    // PCFX3Type/Enabled do not report which source got which Ducker DSP slot.
+    // Resetting them here would discard the user's settings, so instead keep
+    // the Ducker editors blocked while any Ducker is active; the mapping
+    // becomes certain again once all Duckers have been switched off.
+    bool duckerActive = false;
+    for (size_t source = 0; source < duckerSlots.size(); source++)
+        duckerActive |= duckerSelected[source] && duckerEnabled[source];
+    duckerMappingUncertain = duckerActive;
 
     ui->mixerTabs->setEnabled(true);
+    statusBar()->showMessage(duckerActive
+                                 ? tr("Connected. Ducker editing is unavailable until all Duckers are switched off once.")
+                                 : tr("Connected"));
 
     controlPollTimer.start();
     pollSoloMute();

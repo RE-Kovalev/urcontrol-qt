@@ -101,6 +101,7 @@ private:
     void refreshPorts();
     void saveLastSelection();
     void connectDevice();
+    bool verifyControlPort();
     void disconnectDevice();
     void updateMixerInputs(QHBoxLayout* inputChannels, int mix);
     void updateMixerRevs(QHBoxLayout* inputChannels, int mix);
