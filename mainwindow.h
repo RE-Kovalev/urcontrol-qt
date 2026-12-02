@@ -14,6 +14,7 @@
 #include "audioknob.h"
 
 class StreamingEffects;
+class ReverbControl;
 class QPushButton;
 
 QT_BEGIN_NAMESPACE
@@ -89,6 +90,12 @@ private:
     void updateDuckerState(int source);
 
     int reverbOutputValue = -1;
+
+    // REV-X type/TIME controls, one per mixer tab, bound to the same device values.
+    std::array<QPointer<ReverbControl>, 2> reverbControls;
+    void setupReverbControls();
+    bool writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel = 0);
+    void queryReverbDetails(int type);
 
     void setReverbOutputValue(int32_t value);
     void setInputReverbSendValue(int input, int32_t value);

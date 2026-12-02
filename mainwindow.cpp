@@ -12,6 +12,8 @@
 #include "lead.h"
 #include "drive.h"
 #include "pitchfix.h"
+#include "reverbcontrol.h"
+#include "paramconvert.h"
 #include "./ui_mainwindow.h"
 
 #include <QSettings>
@@ -143,6 +145,7 @@ MainWindow::MainWindow(QWidget *parent)
     bind("MainMix", ui->Main3, 3);
 
     bindReverbOutput();
+    setupReverbControls();
     updateHeadphonesMix();
 
     configureStaticStreamingEffects();
@@ -406,6 +409,10 @@ void MainWindow::disconnectDevice()
 void MainWindow::finishDisconnect()
 {
     controlPollTimer.stop();
+
+    for (const QPointer<ReverbControl>& control : reverbControls)
+        if (control)
+            control->reset();
 
     if (reader || controlPollReader)
         return;
@@ -1748,6 +1755,126 @@ void MainWindow::bindReverbOutput()
             selectOutput(4, checked);
         }
     );
+}
+
+void MainWindow::setupReverbControls()
+{
+    const urc_parameter* typeParam = urc_find_parameter("mixer", "ReverbType");
+    const urc_parameter* timeParam = urc_find_parameter("mixer", "ReverbTime");
+    // Hall, Room and Plate share one RoomSize parameter (same ID).
+    const urc_parameter* roomSizeParam = urc_find_parameter("room", "RoomSize");
+
+    // Put the controls in the REV-X column, above the "REV-X Send" switch.
+    const std::pair<QHBoxLayout*, QCheckBox*> anchors[] = {
+        {ui->otherRev1, ui->REV_X1Send},
+        {ui->otherRev3, ui->REV_X3Send},
+    };
+    for (size_t i = 0; i < reverbControls.size(); i++)
+    {
+        auto [row, sendSwitch] = anchors[i];
+        const int index = row->indexOf(sendSwitch);
+        row->removeWidget(sendSwitch);
+
+        auto* column = new QVBoxLayout();
+        auto* control = new ReverbControl();
+        column->addWidget(control);
+        column->addWidget(sendSwitch);
+        row->insertLayout(index, column);
+
+        reverbControls[i] = control;
+        if (typeParam)
+            control->setTypeRange(typeParam->minimum, typeParam->maximum);
+        if (timeParam)
+            control->setTimeRange(timeParam->minimum, timeParam->maximum);
+        control->setEnabled(typeParam && timeParam && roomSizeParam);
+
+        connect(control, &ReverbControl::typeEdited, this, [this, typeParam](int type)
+        {
+            if (!writeParameter(typeParam, type))
+                return;
+            // The device now loads the type's preset into the shared
+            // TIME/size/filter parameters: read them back.
+            queryReverbDetails(type);
+        });
+        connect(control, &ReverbControl::timeEdited, this, [this, timeParam](int raw)
+        {
+            writeParameter(timeParam, raw);
+        });
+    }
+
+    if (!typeParam || !timeParam || !roomSizeParam)
+        return;
+
+    const auto forEachControl = [this](auto apply)
+    {
+        for (const QPointer<ReverbControl>& control : reverbControls)
+            if (control)
+                apply(control.data());
+    };
+    registerBinding(typeParam, 0, this, [forEachControl](int32_t value)
+    {
+        forEachControl([value](ReverbControl* control) { control->setType(value); });
+    });
+    registerBinding(timeParam, 0, this, [forEachControl](int32_t value)
+    {
+        forEachControl([value](ReverbControl* control) { control->setTime(value); });
+    });
+    registerBinding(roomSizeParam, 0, this, [forEachControl](int32_t value)
+    {
+        forEachControl([value](ReverbControl* control) { control->setRoomSize(value); });
+    });
+}
+
+bool MainWindow::writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel)
+{
+    urc_device* device = Device::get();
+    if (!parameter || !device || disconnectRequested || reader)
+        return false;
+
+    // The device clamps out-of-range values silently; never rely on that.
+    if (value < parameter->minimum || value > parameter->maximum)
+    {
+        qWarning() << "Refusing out-of-range write:" << parameter->name << value;
+        urc_query_parameter(device, parameter->id, channel);
+        return false;
+    }
+
+    const int result = urc_change_parameter(device, parameter->id, value, channel);
+    if (result != URC_OK)
+    {
+        qWarning() << "Write failed:" << parameter->name << urc_strerror(result);
+        // Restore the display from the device.
+        urc_query_parameter(device, parameter->id, channel);
+        return false;
+    }
+
+    // Changes are not acknowledged: update every view of this value locally.
+    applyIncomingParameter(parameter->id, channel, value);
+    return true;
+}
+
+void MainWindow::queryReverbDetails(int type)
+{
+    urc_device* device = Device::get();
+    if (!device)
+        return;
+
+    const char* unit = type == ParamConvert::Delay ? "delay" : "room";
+    static const char* const reverbNames[] = {"ReverbTime", "InitialDelay", "Decay", "RoomSize", "Diffusion",
+                                              "HPF", "LPF", "HiRatio", "LowRatio", "LowFreq"};
+    static const char* const delayNames[] = {"Stereo", "DelayTime", "HighRatio", "Feedback"};
+
+    const auto query = [device, unit](const char* name)
+    {
+        if (const urc_parameter* parameter = urc_find_parameter(unit, name))
+            urc_query_parameter(device, parameter->id, 0);
+    };
+    if (type == ParamConvert::Delay)
+        for (const char* name : delayNames)
+            query(name);
+    else
+        for (const char* name : reverbNames)
+            query(name);
 }
 
 void MainWindow::setInputReverbSendValue(int input, int32_t value)
