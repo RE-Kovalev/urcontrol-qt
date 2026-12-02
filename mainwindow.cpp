@@ -13,6 +13,7 @@
 #include "drive.h"
 #include "pitchfix.h"
 #include "reverbcontrol.h"
+#include "revxeditor.h"
 #include "paramconvert.h"
 #include "./ui_mainwindow.h"
 
@@ -386,6 +387,7 @@ void MainWindow::disconnectDevice()
     controlPollTimer.stop();
     for (StreamingEffects* effect : findChildren<StreamingEffects*>())
         effect->closeEditor();
+    setRevXEditorOpen(false);
 
     disconnectRequested = true;
 
@@ -1567,6 +1569,9 @@ void MainWindow::applyIncomingParameter(uint16_t id, uint8_t channel, int32_t va
     for (StreamingEffects* effect : findChildren<StreamingEffects*>())
         effect->applyIncomingParameter(id, channel, value);
 
+    if (revxEditor && channel == 0)
+        revxEditor->applyIncomingParameter(id, value);
+
     for (const ParameterBinding& binding : bindings)
     {
         if (binding.id != id
@@ -1800,6 +1805,7 @@ void MainWindow::setupReverbControls()
         {
             writeParameter(timeParam, raw);
         });
+        connect(control, &ReverbControl::editToggled, this, &MainWindow::setRevXEditorOpen);
     }
 
     if (!typeParam || !timeParam || !roomSizeParam)
@@ -1811,8 +1817,10 @@ void MainWindow::setupReverbControls()
             if (control)
                 apply(control.data());
     };
-    registerBinding(typeParam, 0, this, [forEachControl](int32_t value)
+    registerBinding(typeParam, 0, this, [this, forEachControl](int32_t value)
     {
+        if (revxEditor && revxEditor->reverbType() != value)
+            revxEditor->close();
         forEachControl([value](ReverbControl* control) { control->setType(value); });
     });
     registerBinding(timeParam, 0, this, [forEachControl](int32_t value)
@@ -1823,6 +1831,41 @@ void MainWindow::setupReverbControls()
     {
         forEachControl([value](ReverbControl* control) { control->setRoomSize(value); });
     });
+}
+
+void MainWindow::setRevXEditorOpen(bool open)
+{
+    const auto syncButtons = [this](bool checked)
+    {
+        for (const QPointer<ReverbControl>& control : reverbControls)
+            if (control)
+                control->setEditorOpen(checked);
+    };
+
+    if (!open)
+    {
+        if (revxEditor)
+            revxEditor->close();
+        syncButtons(false);
+        return;
+    }
+
+    const int type = reverbControls[0] ? reverbControls[0]->type() : -1;
+    if (revxEditor || type < 0 || !Device::get() || disconnectRequested || reader)
+    {
+        syncButtons(static_cast<bool>(revxEditor));
+        return;
+    }
+
+    auto* editor = new RevXEditor(type, this);
+    revxEditor = editor;
+    editor->setAttribute(Qt::WA_DeleteOnClose);
+    editor->setModal(false);
+    // Keep the strip's TIME knob in step with edits made in the editor.
+    connect(editor, &StandardEffectEditor::parameterChanged, this, &MainWindow::applyIncomingParameter);
+    connect(editor, &QDialog::finished, this, [syncButtons]() { syncButtons(false); });
+    syncButtons(true);
+    editor->show();
 }
 
 bool MainWindow::writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel)

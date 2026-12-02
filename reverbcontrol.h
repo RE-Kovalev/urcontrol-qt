@@ -6,6 +6,7 @@
 class AudioKnob;
 class QComboBox;
 class QLabel;
+class QPushButton;
 
 // REV-X type selector and TIME knob, as in the REV-X strip of dspMixFx.
 // Device values come in through the set*() methods, which never emit the
@@ -22,6 +23,7 @@ public:
     void setType(int type);
     void setTime(int raw);
     void setRoomSize(int raw);
+    void setEditorOpen(bool open);
     void reset();
 
     int type() const { return currentType; }
@@ -29,6 +31,7 @@ public:
 signals:
     void typeEdited(int type);
     void timeEdited(int raw);
+    void editToggled(bool open);
 
 private:
     void updateState();
@@ -36,6 +39,7 @@ private:
     QComboBox* typeBox;
     AudioKnob* timeKnob;
     QLabel* timeLabel;
+    QPushButton* editButton;
 
     int currentType = -1;
     int currentTime = -1;

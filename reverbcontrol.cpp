@@ -4,7 +4,9 @@
 #include "paramconvert.h"
 
 #include <QComboBox>
+#include <QHBoxLayout>
 #include <QLabel>
+#include <QPushButton>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 
@@ -13,6 +15,7 @@ ReverbControl::ReverbControl(QWidget* parent)
     , typeBox(new QComboBox(this))
     , timeKnob(new AudioKnob(this))
     , timeLabel(new QLabel(this))
+    , editButton(new QPushButton(QStringLiteral("E"), this))
 {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -27,7 +30,18 @@ ReverbControl::ReverbControl(QWidget* parent)
     timeKnob->setToolTip(tr("REV-X reverb time. Seconds are shown only for calibrated values; "
                             "otherwise the raw step is shown."));
 
-    layout->addWidget(typeBox);
+    editButton->setCheckable(true);
+    editButton->setFixedWidth(28);
+    // Stay one mixer column wide; the combo shares the width with the button.
+    typeBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
+    setFixedWidth(124);
+    editButton->setToolTip(tr("Edit REV-X parameters"));
+
+    auto* typeRow = new QHBoxLayout();
+    typeRow->addWidget(typeBox, 1);
+    typeRow->addWidget(editButton);
+    layout->addLayout(typeRow);
     layout->addWidget(caption);
     layout->addWidget(timeKnob, 0, Qt::AlignHCenter);
     layout->addWidget(timeLabel);
@@ -38,6 +52,7 @@ ReverbControl::ReverbControl(QWidget* parent)
         if (type != currentType)
             emit typeEdited(type);
     });
+    connect(editButton, &QPushButton::clicked, this, &ReverbControl::editToggled);
     connect(timeKnob, &QDial::valueChanged, this, [this](int value)
     {
         emit timeEdited(value);
@@ -83,6 +98,12 @@ void ReverbControl::setRoomSize(int raw)
     updateState();
 }
 
+void ReverbControl::setEditorOpen(bool open)
+{
+    const QSignalBlocker blocker(editButton);
+    editButton->setChecked(open);
+}
+
 void ReverbControl::reset()
 {
     currentType = currentTime = currentRoomSize = -1;
@@ -95,6 +116,7 @@ void ReverbControl::updateState()
 {
     // A control is editable only once its device value is known.
     typeBox->setEnabled(currentType >= 0);
+    editButton->setEnabled(currentType >= 0);
 
     // TIME does not apply to Delay (its time lives in the editor).
     const bool timeApplies = currentType >= 0 && currentType != ParamConvert::Delay;

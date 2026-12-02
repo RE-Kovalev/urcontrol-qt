@@ -15,6 +15,7 @@
 
 class StreamingEffects;
 class ReverbControl;
+class RevXEditor;
 class QPushButton;
 
 QT_BEGIN_NAMESPACE
@@ -93,7 +94,9 @@ private:
 
     // REV-X type/TIME controls, one per mixer tab, bound to the same device values.
     std::array<QPointer<ReverbControl>, 2> reverbControls;
+    QPointer<RevXEditor> revxEditor;
     void setupReverbControls();
+    void setRevXEditorOpen(bool open);
     bool writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel = 0);
     void queryReverbDetails(int type);
 

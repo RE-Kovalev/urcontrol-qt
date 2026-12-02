@@ -96,6 +96,7 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         mbcompressor.h mbcompressor.cpp mbcompressor.ui
         paramconvert.h paramconvert.cpp
         reverbcontrol.h reverbcontrol.cpp
+        revxeditor.h revxeditor.cpp
         resources.qrc
 
 
