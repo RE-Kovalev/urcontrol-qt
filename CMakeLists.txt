@@ -149,6 +149,21 @@ set_target_properties(urcontrol-qt PROPERTIES
     WIN32_EXECUTABLE TRUE
 )
 
+option(URCONTROL_QT_BUILD_TESTS "Build unit tests (ctest)" ON)
+if(URCONTROL_QT_BUILD_TESTS)
+    find_package(Qt${QT_VERSION_MAJOR} REQUIRED COMPONENTS Test)
+    enable_testing()
+
+    add_executable(tst_paramconvert tests/tst_paramconvert.cpp paramconvert.h paramconvert.cpp)
+    target_include_directories(tst_paramconvert PRIVATE ${CMAKE_CURRENT_SOURCE_DIR})
+    target_link_libraries(tst_paramconvert PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test)
+    add_test(NAME paramconvert COMMAND tst_paramconvert)
+
+    add_executable(tst_protocol tests/tst_protocol.cpp)
+    target_link_libraries(tst_protocol PRIVATE Qt${QT_VERSION_MAJOR}::Core Qt${QT_VERSION_MAJOR}::Test urcontrol ALSA::ALSA)
+    add_test(NAME protocol COMMAND tst_protocol)
+endif()
+
 include(GNUInstallDirs)
 install(TARGETS urcontrol-qt
     BUNDLE DESTINATION .
