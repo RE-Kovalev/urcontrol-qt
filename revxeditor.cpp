@@ -37,6 +37,9 @@ RevXEditor::RevXEditor(int type, QWidget* parent)
         auto* stereo = new QCheckBox(tr("Stereo"), this);
         grid->addWidget(stereo, 0, 0);
         bindToggle(stereo, "Stereo");
+        // Display only: dspMixFx offers no Stereo control on the UR22C and never writes ID 258.
+        stereo->setAttribute(Qt::WA_TransparentForMouseEvents);
+        stereo->setFocusPolicy(Qt::NoFocus);
         addDial(grid, 1, 0, "DelayTime", tr("DELAY TIME"));
         addDial(grid, 1, 1, "Feedback", tr("FEEDBACK"));
         addDial(grid, 1, 2, "HighRatio", tr("HIGH RATIO"));

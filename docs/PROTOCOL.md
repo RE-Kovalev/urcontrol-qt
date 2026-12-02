@@ -38,6 +38,20 @@ Common header bytes: `F0 43 <dd> 3E 14 …` (`43` = Yamaha; `3E 14` = UR-C model
 * Meter streaming stops by itself about 3 s after the last keepalive. A crashed client therefore doesn't leave the device streaming, and a leftover stream doesn't disturb query replies.
 * Captured examples are in `tests/tst_protocol.cpp`.
 
+### 2.1 Additional messages seen from dspMixFx (macOS capture, 2026-12-02)
+Captured from dspMixFx_UR-C talking to the UR22C (see section 8 for the method). Meanings are *unverified* unless the effect was observed.
+
+| Message | Bytes | Notes |
+|---|---|---|
+| Direct read (host→device) | `F0 43 30 3E 14 01 01 00 pH pL 00 00 cc F7` (14) | Same address block as Change. The device answers in Change format (19 bytes). dspMixFx uses it only at startup (IDs 184 ch0–5, 185–189 ch0). |
+| Bulk dump request | `F0 43 20 3E 14 01 01 00 00 00 00 03 F7` | Sent at startup. The device answers with about 5 KB split over several USB packets, starting `F0 43 00 3E 2E 67 14 01 01 00 00 00 00 03` followed by the name `F_All` in 8→7-bit packed form. `2E 67` is probably a byte count. |
+| Unknown status query | `F0 43 30 3E 14 00 03 F7` | Reply: `F0 43 10 3E 14 00 03 00 02 09 09 00 01 39 00 01 31 00 02 11 11 F7`. |
+| Firmware version | `F0 43 30 3E 14 00 70 02 F7` | Reply carries ASCII `BOOT V1.00` and `MAIN V3.20`. |
+| Scene write (host→device) | `F0 43 00 3E 2D 7F 14 01 01 00 00 00 00 01 …` (~6 KB) | Name `F_CurrentScene`, followed by `F0 43 20 3E 14 01 02 02 00 00 00 00 01 F7` and `F0 43 30 3E 14 03 02 01 00 00 01 F7`. The device echoes the scene back (`F0 43 00 3E 2E 08 14 01 02 02 …`) and replies `F0 43 10 3E 14 03 02 01 00 00 01 F7`. Seen once, while REV-X was being edited; what triggered it is unknown (possibly the Store button). |
+| ID 189 | Change to `0` on exit | At startup dspMixFx read 189 = 2; on quit it writes 189 ch0 = 0 and reads it back. It is the only write on quit; no scene is saved. Not in the urcontrol-c catalog; urcontrol-qt never touches it. Meaning unknown. |
+
+dspMixFx sends one Change per UI step (a knob sweep is a run of single-step writes), and confirms every Change with the `01 04 02` Query, as urcontrol-qt does. On a ReverbType change it writes only ID 65 and reads back only ID 65; it does not re-query 66–76, so it presumably knows the presets itself.
+
 ## 3. Parameter behaviour
 
 ### Ranges and clamping
@@ -56,6 +70,11 @@ The REV-X ranges were measured by writing min, max, max+1 and min-1 and reading 
 | 73 | LowRatio | 1..14 | ×0.1 (library, *unverified*) |
 | 74 | Decay | 0..63 | integer |
 | 76 | LowFreq | 1..59 | library labels: 1 = 22 Hz, 32 = 800 Hz, 59 = 18 kHz (*unverified*) |
+| 259 | Delay DelayTime | 1..13000 | library: ×0.1 ms |
+| 260 | Delay HighRatio | 1..10 | ×0.1 (library) |
+| 261 | Delay Feedback | 64..127 | library labels: 64 = 0, 127 = 63 |
+
+**Confirmed against dspMixFx (2026-12-02):** sweeping every REV-X control to both ends in dspMixFx produced exactly these IDs and ranges, all on channel 0, for Hall, Room, Plate and Delay. dspMixFx never wrote ID 75 or ID 258 (Delay Stereo).
 
 **Out-of-range writes are clamped** to the nearest limit, not rejected. Because the device never NAKs, the GUI must range-check before writing.
 
@@ -118,10 +137,12 @@ All other combinations display as `step N`. The library's per-type labels (for e
 3. **Read-back never writes.** Every value applied from the device goes through `QSignalBlocker`; writes come only from user interaction, and not while the initial read runs (`reader` guard).
 4. **Range-check before writing**, because the device clamps silently.
 5. After a REV-X type change, re-query IDs 66–76.
+6. Delay Stereo (ID 258) is display-only. dspMixFx never writes it on the UR22C (see 2.1).
 
 ## 6. Tools and known tool bugs
 * `urcontrol-cli --set-id ID VALUE` **always writes 0** (urcontrol-c `urcontrol_cli.c`: the value is parsed only when a named parameter is known). Use `--set-parameter` with `-u UNIT`. Reported upstream.
 * For protocol debugging, `strace -f -e trace=read,write` on the GUI shows the raw MIDI bytes. `/proc/asound/cardN/midi0` shows which subdevice (and PID) owns each port.
+* To see what dspMixFx sends, capture it on macOS (section 8).
 
 ## 7. Open calibration list
 
@@ -142,10 +163,21 @@ Do these in dspMixFx (macOS) with the **guitar unplugged and monitors down**. Th
 - open the REV-X pencil editor
 - screenshot it
 
-The raw values are the presets above, so no Linux read is needed. Also record whether the type menu offers **Delay**, and what the TIME knob shows for it.
+The raw values are the presets above, so no Linux read is needed. dspMixFx's type menu does offer **Delay** (confirmed 2026-12-02). Still to record: what the TIME knob shows for it.
 
 **Session C (TIME table).** Screen-record dspMixFx while stepping REV-X TIME from minimum to maximum one step at a time (arrow key or scroll wheel). Do this for Room at RoomSize 15 first, then Hall (29) and Plate (18). Frames are mapped to raw 0..69 by order, and the final value is read back on Linux to confirm alignment. Then repeat a few TIME steps at RoomSize 5 and 25 to measure how room size scales the time.
 
 **Session D (pan).** Set the Music pan fully left and record the label.
 
 Afterwards restore your previous settings (keep a read-back of IDs 65–76 and the sends/returns before starting).
+
+## 8. Capturing dspMixFx traffic on macOS
+
+dspMixFx_UR-C does not talk to the mixer port through a visible CoreMIDI device. It loads Yamaha's `YamahaSteinbergUSBBulk.bundle` (inside `/Library/Extensions/YamahaSteinbergUSBAudio.kext/Contents/PlugIns/`) into its own process. That bundle sends with `MIDISend` and receives through a `MIDIInputPortCreate` callback on a hidden endpoint. Wireshark USB capture, MIDI monitors and hooking IOKit calls don't show the SysEx.
+
+What works (no root, no SIP or Developer Mode changes; the installed app is untouched):
+1. Copy `/Applications/dspMixFx_UR-C.app` and re-sign the copy ad hoc (`codesign --force --deep -s -`). This removes the hardened runtime, so `DYLD_INSERT_LIBRARIES` is honoured.
+2. Build a small dylib that interposes `MIDISend` and `MIDIInputPortCreate` (wrapping the read proc) with `__DATA,__interpose`, and logs every packet with a timestamp and direction. Drop pure realtime packets (`0xFE`).
+3. Quit the real dspMixFx and start the copy with `open -n --env DYLD_INSERT_LIBRARIES=<dylib> <copy>.app`.
+
+Every byte to and from the device passes through those two calls, so the log is complete. Meter frames (`F0 43 10 3E 14 02 03`) and keepalives dominate it and should be filtered out before reading.
