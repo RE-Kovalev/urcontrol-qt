@@ -135,7 +135,34 @@
                  <widget class="QWidget" name="VoiceEffects1Placeholder" native="true"/>
                 </item>
                 <item>
-                 <widget class="QWidget" name="REV_XType1" native="true"/>
+                 <widget class="QWidget" name="REV_XType1" native="true">
+                  <widget class="QPushButton" name="REV_X1Send">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
+                     <horstretch>1</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>32</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>⏻</string>
+                   </property>
+                   <property name="toolTip">
+                    <string>REV-X Send</string>
+                   </property>
+                   <property name="checkable">
+                    <bool>true</bool>
+                   </property>
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                  </widget>
+                 </widget>
                 </item>
                 <item>
                  <widget class="QWidget" name="MainEffects1Placeholder" native="true"/>
@@ -157,7 +184,7 @@
                <layout class="QHBoxLayout" name="inputRev1"/>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="otherRev1">
+               <layout class="QHBoxLayout" name="otherRev1" stretch="1,1,1,1,1">
                 <item>
                  <widget class="QLabel" name="REV_X1EmptyLabel_4">
                   <property name="text">
@@ -180,30 +207,9 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QPushButton" name="REV_X1Send">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                    <horstretch>1</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>32</width>
-                    <height>0</height>
-                   </size>
-                  </property>
+                 <widget class="QLabel" name="REV_X1SendPlaceholder">
                   <property name="text">
-                   <string>⏻</string>
-                  </property>
-                  <property name="toolTip">
-                   <string>REV-X Send</string>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                  <property name="enabled">
-                   <bool>false</bool>
+                   <string/>
                   </property>
                  </widget>
                 </item>
@@ -368,38 +374,48 @@
                <layout class="QHBoxLayout" name="inputEffects3"/>
               </item>
               <item>
-               <layout class="QVBoxLayout" name="otherEffects3Column">
-                <item>
-                 <spacer name="otherEffects3Spacer">
-                  <property name="orientation">
-                   <enum>Qt::Orientation::Vertical</enum>
-                  </property>
-                  <property name="sizeHint" stdset="0">
-                   <size>
-                    <width>0</width>
-                    <height>0</height>
-                   </size>
-                  </property>
-                 </spacer>
+               <layout class="QGridLayout" name="otherStreamingEffects3Area" rowstretch="1,0" columnstretch="1,1,1,1,1">
+                <item row="1" column="0">
+                 <widget class="StreamingEffects" name="DAWSE3" native="true"/>
                 </item>
-                <item>
-                 <layout class="QHBoxLayout" name="otherStreamingEffects3Area" stretch="1,1,1,1,1">
-                  <item>
-                   <widget class="StreamingEffects" name="DAWSE3" native="true"/>
-                  </item>
-                  <item>
-                   <widget class="StreamingEffects" name="MusicSE3" native="true"/>
-                  </item>
-                  <item>
-                   <widget class="StreamingEffects" name="VoiceSE3" native="true"/>
-                  </item>
-                  <item>
-                   <widget class="QWidget" name="REV_XType3" native="true"/>
-                  </item>
-                  <item>
-                   <widget class="StreamingEffects" name="MainSE3" native="true"/>
-                  </item>
-                 </layout>
+                <item row="1" column="1">
+                 <widget class="StreamingEffects" name="MusicSE3" native="true"/>
+                </item>
+                <item row="1" column="2">
+                 <widget class="StreamingEffects" name="VoiceSE3" native="true"/>
+                </item>
+                <item row="0" column="3">
+                 <widget class="QWidget" name="REV_XType3" native="true">
+                  <widget class="QPushButton" name="REV_X3Send">
+                   <property name="sizePolicy">
+                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
+                     <horstretch>1</horstretch>
+                     <verstretch>0</verstretch>
+                    </sizepolicy>
+                   </property>
+                   <property name="minimumSize">
+                    <size>
+                     <width>32</width>
+                     <height>0</height>
+                    </size>
+                   </property>
+                   <property name="text">
+                    <string>⏻</string>
+                   </property>
+                   <property name="toolTip">
+                    <string>REV-X Send</string>
+                   </property>
+                   <property name="checkable">
+                    <bool>true</bool>
+                   </property>
+                   <property name="enabled">
+                    <bool>false</bool>
+                   </property>
+                  </widget>
+                 </widget>
+                </item>
+                <item row="1" column="4">
+                 <widget class="StreamingEffects" name="MainSE3" native="true"/>
                 </item>
                </layout>
               </item>
@@ -418,7 +434,7 @@
                <layout class="QHBoxLayout" name="inputRev3"/>
               </item>
               <item>
-               <layout class="QHBoxLayout" name="otherRev3">
+               <layout class="QHBoxLayout" name="otherRev3" stretch="1,1,1,1,1">
                 <item>
                  <widget class="QLabel" name="REV_X3EmptyLabel">
                   <property name="text">
@@ -441,30 +457,9 @@
                  </widget>
                 </item>
                 <item>
-                 <widget class="QPushButton" name="REV_X3Send">
-                  <property name="sizePolicy">
-                   <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                    <horstretch>1</horstretch>
-                    <verstretch>0</verstretch>
-                   </sizepolicy>
-                  </property>
-                  <property name="minimumSize">
-                   <size>
-                    <width>32</width>
-                    <height>0</height>
-                   </size>
-                  </property>
+                 <widget class="QLabel" name="REV_X3SendPlaceholder">
                   <property name="text">
-                   <string>⏻</string>
-                  </property>
-                  <property name="toolTip">
-                   <string>REV-X Send</string>
-                  </property>
-                  <property name="checkable">
-                   <bool>true</bool>
-                  </property>
-                  <property name="enabled">
-                   <bool>false</bool>
+                   <string/>
                   </property>
                  </widget>
                 </item>

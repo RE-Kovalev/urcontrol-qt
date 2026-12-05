@@ -10,12 +10,12 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 
-ReverbControl::ReverbControl(QWidget* typeContainer, QPushButton* sendButton, QWidget* parent)
+ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
     : QWidget(parent)
-    , typeBox(new QComboBox(typeContainer))
+    , typeBox(new QComboBox(this))
     , timeKnob(new AudioKnob(this))
     , timeLabel(new QLabel(this))
-    , editButton(new QPushButton(QStringLiteral("E"), typeContainer))
+    , editButton(new QPushButton(QStringLiteral("E"), this))
 {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -24,7 +24,8 @@ ReverbControl::ReverbControl(QWidget* typeContainer, QPushButton* sendButton, QW
     auto* caption = new QLabel(tr("TIME"), this);
     caption->setAlignment(Qt::AlignCenter);
     timeLabel->setAlignment(Qt::AlignCenter);
-    timeKnob->setMinimumSize(56, 56);
+    // Keep TIME compact so the two empty header rows do not inflate the effects area.
+    timeKnob->setFixedSize(64, 64);
     timeKnob->setTracking(false);
 
     typeBox->setToolTip(tr("REV-X type. Changing it loads the type's preset on the device."));
@@ -35,19 +36,15 @@ ReverbControl::ReverbControl(QWidget* typeContainer, QPushButton* sendButton, QW
     typeBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     editButton->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
     editButton->setMinimumWidth(32);
-    setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
-    setFixedWidth(124);
+    setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
     editButton->setToolTip(tr("Edit REV-X parameters"));
 
-    auto* typeLayout = new QVBoxLayout(typeContainer);
-    typeLayout->setContentsMargins(0, 0, 0, 0);
-    typeLayout->setSpacing(2);
     auto* buttonRow = new QHBoxLayout();
     buttonRow->setSpacing(2);
     buttonRow->addWidget(sendButton, 1);
     buttonRow->addWidget(editButton, 1);
-    typeLayout->addLayout(buttonRow);
-    typeLayout->addWidget(typeBox);
+    layout->addLayout(buttonRow);
+    layout->addWidget(typeBox);
     layout->addWidget(caption);
     layout->addWidget(timeKnob, 0, Qt::AlignHCenter);
     layout->addWidget(timeLabel);

@@ -550,6 +550,8 @@ void MainWindow::updateMixerRevs(QHBoxLayout* inputChannels, int mix)
         inputGroup->setSpacing(0);
 
         AudioKnob* knob = new AudioKnob(inputWidget);
+        // Keep the send knobs independent of the height of the TIME control.
+        knob->setFixedSize(96, 96);
 
         knobs.append(knob);
 
@@ -845,6 +847,21 @@ void MainWindow::alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QH
 
     reverb->setSpacing(effects->spacing());
     mixer->setSpacing(effects->spacing());
+    // Leave the HPF/phase and FX REC rows empty in the REV-X column.
+    // Use the input layout's preferred row heights instead of theme-specific pixels.
+    if (effects->count() > 0)
+    {
+        QWidget* input = effects->itemAt(0)->widget();
+        QLayout* rows = input ? input->layout() : nullptr;
+        QWidget* container = effects == ui->inputEffects1 ? ui->REV_XType1 : ui->REV_XType3;
+        if (rows && rows->count() >= 2 && container->layout())
+        {
+            const int top = rows->itemAt(0)->sizeHint().height()
+                          + rows->itemAt(1)->sizeHint().height()
+                          + 2 * rows->spacing();
+            container->layout()->setContentsMargins(0, top, 0, 0);
+        }
+    }
     for (int i = 0; i < effects->count(); ++i)
     {
         QWidget* widgets[] = {effects->itemAt(i)->widget(), reverb->itemAt(i)->widget(), mixer->itemAt(i)->widget()};
@@ -1982,29 +1999,27 @@ void MainWindow::bindReverbOutput()
 void MainWindow::setupReverbControls()
 {
     const urc_parameter* typeParam = urc_find_parameter("mixer", "ReverbType");
-    // REV-X Send and Edit share the top row, with the type selector below.
-    // TIME stays in the reverb row. Both views keep the same bindings.
-    ui->otherEffects1Area->setAlignment(Qt::AlignBottom);
+    // Keep the entire REV-X control in the effects area, above streaming
+    // effects on Mix3, as in dspMixFx. The controls are created only once.
+    ui->otherEffects1Area->setAlignment(ui->REV_XType1, Qt::AlignTop);
+    ui->otherStreamingEffects3Area->setAlignment(ui->REV_XType3, Qt::AlignTop);
     struct ReverbAnchors
     {
-        QHBoxLayout* row;
         QPushButton* sendSwitch;
-        QWidget* typeContainer;
+        QWidget* container;
     };
     const ReverbAnchors anchors[] = {
-        {ui->otherRev1, ui->REV_X1Send, ui->REV_XType1},
-        {ui->otherRev3, ui->REV_X3Send, ui->REV_XType3},
+        {ui->REV_X1Send, ui->REV_XType1},
+        {ui->REV_X3Send, ui->REV_XType3},
     };
     for (size_t i = 0; i < reverbControls.size(); i++)
     {
-        auto [row, sendSwitch, typeContainer] = anchors[i];
-        const int index = row->indexOf(sendSwitch);
-        row->removeWidget(sendSwitch);
-
-        auto* column = new QVBoxLayout();
-        auto* control = new ReverbControl(typeContainer, sendSwitch);
+        auto [sendSwitch, container] = anchors[i];
+        auto* column = new QVBoxLayout(container);
+        column->setContentsMargins(0, 0, 0, 0);
+        column->setSpacing(0);
+        auto* control = new ReverbControl(sendSwitch, container);
         column->addWidget(control);
-        row->insertLayout(index, column);
 
         reverbControls[i] = control;
         if (typeParam)

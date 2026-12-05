@@ -15,7 +15,7 @@ class ReverbControl : public QWidget
 {
     Q_OBJECT
 public:
-    explicit ReverbControl(QWidget* typeContainer, QPushButton* sendButton, QWidget* parent = nullptr);
+    explicit ReverbControl(QPushButton* sendButton, QWidget* parent = nullptr);
 
     void setTypeRange(int minimum, int maximum);
     void setTimeRange(int minimum, int maximum);
