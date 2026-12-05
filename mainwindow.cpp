@@ -88,6 +88,46 @@ static QString devicesConfigPath()
 constexpr int kMaxInputs = 6;
 constexpr int kInitialReadTimeoutMs = 700;
 constexpr int kPortProbeTimeoutMs = 500;
+
+// The shared REV-X addresses and Delay are global, channel zero.
+constexpr uint16_t kReverbOutput = 37;
+constexpr int kReverbOutputMix1 = 0;
+constexpr int kReverbOutputMix3 = 3;
+constexpr uint16_t kReverbMix1Mute = 77;
+constexpr uint16_t kReverbMix3Mute = 235;
+
+static bool isReverbSwitchParameter(uint16_t id)
+{
+    return id == kReverbOutput || id == kReverbMix1Mute || id == kReverbMix3Mute;
+}
+constexpr uint16_t kReverbType = 65;
+constexpr uint16_t kReverbTime = 66;
+constexpr uint16_t kRoomSize = 71;
+constexpr uint16_t kDelayStereo = 258;
+constexpr uint16_t kDelayTime = 259;
+
+static bool isReverbParameter(uint16_t id)
+{
+    return (id >= 65 && id <= 76 && id != 75) || (id >= 258 && id <= 261);
+}
+
+static const urc_parameter* reverbParameter(uint16_t id)
+{
+    if (!isReverbParameter(id))
+        return nullptr;
+    for (size_t i = 0; i < urc_parameter_count(); ++i)
+    {
+        const urc_parameter* parameter = urc_parameter_at(i);
+        if (parameter && parameter->id == id)
+            return parameter;
+    }
+    return nullptr;
+}
+
+static quint32 parameterKey(uint16_t id, uint8_t channel)
+{
+    return (quint32(id) << 8) | channel;
+}
 constexpr int kMix1KnobRole = Qt::UserRole + 1;
 
 // Pending verification of streaming-effect level slots on UR22C
@@ -126,7 +166,7 @@ MainWindow::MainWindow(QWidget *parent)
             });
 
     controlPollTimer.setInterval(500);
-    connect(&controlPollTimer, &QTimer::timeout, this, &MainWindow::pollSoloMute);
+    connect(&controlPollTimer, &QTimer::timeout, this, &MainWindow::pollMixerControls);
 
     statusBar()->showMessage(tr("Disconnected"));
 
@@ -186,6 +226,12 @@ MainWindow::~MainWindow()
     {
         controlPollReader->requestInterruption();
         controlPollReader->wait();
+    }
+
+    if (revxReader)
+    {
+        revxReader->requestInterruption();
+        revxReader->wait();
     }
 
     stopMeters();
@@ -387,6 +433,10 @@ void MainWindow::disconnectDevice()
     setRevXEditorOpen(false);
 
     disconnectRequested = true;
+    ui->mixerTabs->setEnabled(false);
+
+    if (revxReader)
+        revxReader->requestInterruption();
 
     if (reader)
         reader->requestInterruption();
@@ -395,7 +445,7 @@ void MainWindow::disconnectDevice()
         controlPollReader->requestInterruption();
 
     if (reader
-    || controlPollReader)
+    || controlPollReader || revxReader)
     {
         ui->connectButton->setEnabled(false);
         statusBar()->showMessage(tr("Stopping parameter read..."));
@@ -413,8 +463,18 @@ void MainWindow::finishDisconnect()
         if (control)
             control->reset();
 
-    if (reader || controlPollReader)
+    if (reader || controlPollReader || revxReader)
         return;
+
+    revxType = -1;
+    revxValues.clear();
+    revxWrite.reset();
+    revxRefreshRequested = false;
+    knownParameters.clear();
+    pendingReverbSwitch.reset();
+    reverbSwitchFollowup.reset();
+    reverbReturnEnabled.fill(false);
+    setReverbOutputValue(-1);
 
     stopMeters();
     if (urc_device* device = Device::get())
@@ -510,13 +570,17 @@ void MainWindow::updateMixerRevs(QHBoxLayout* inputChannels, int mix)
             knob,
             &QDial::valueChanged,
             this,
-            [this, parameter, i](int value)
+            [this, parameter, i, mix](int value)
             {
                 urc_device* device = Device::get();
 
                 if (!device
                 ||  disconnectRequested
-                ||  reader)
+                ||  reader || pendingReverbSwitch || !parameterKnown(parameter->id, i)
+                ||  !parameterKnown("ReverbOutput")
+                ||  reverbOutputValue != (mix == 1 ? kReverbOutputMix1 : kReverbOutputMix3)
+                ||  !parameterKnown(mix == 1 ? kReverbMix1Mute : kReverbMix3Mute, 0)
+                ||  !reverbReturnEnabled[mix == 1 ? 0 : 1])
                     return;
 
                 const int result = urc_change_parameter(
@@ -595,7 +659,11 @@ void MainWindow::updateDuckerState(int source)
 
     bool anyActive = false;
     for (int i = 0; i < static_cast<int>(duckerSlots.size()); i++)
+    {
+        if (!parameterKnown("PCFX3Type", i) || !parameterKnown("PCFX3Enabled", i))
+            return;
         anyActive |= duckerSelected[i] && duckerEnabled[i];
+    }
 
     if (!anyActive)
     {
@@ -652,7 +720,7 @@ void MainWindow::bindStreamingEffect(StreamingEffects* effect, const char* enabl
     connect(effect, &StreamingEffects::effectEnabledChanged, this,
             [this, target, enabledParam, channel, isDucker](bool checked)
             {
-                if (!target)
+                if (!target || !parameterKnown(enabledParam->id, channel))
                     return;
                 if (isDucker 
                 &&  checked 
@@ -689,7 +757,7 @@ void MainWindow::bindStreamingEffect(StreamingEffects* effect, const char* enabl
     connect(effect, &StreamingEffects::effectTypeChanged, this,
             [this, target, typeParam, enabledName, channel, isDucker](int type)
             {
-                if (!target)
+                if (!target || !parameterKnown(typeParam->id, channel))
                     return;
                 if (isDucker 
                 &&  type == 1 
@@ -819,7 +887,7 @@ void MainWindow::bindInputSwitch(QPushButton* button, const char* name, uint8_t 
                     return;
 
                 urc_device* device = Device::get();
-                if (device && !disconnectRequested && !reader)
+                if (device && !disconnectRequested && !reader && parameterKnown(parameter->id, channel))
                 {
                     const int result = urc_change_parameter(device, parameter->id, checked ? 1 : 0, channel);
                     if (result == URC_OK)
@@ -1037,10 +1105,15 @@ bool MainWindow::bindParameter(MixerChannel* mixerChannel, const QString& name, 
         // The read engine itself works with protocol addresses + callbacks.
         const QPointer<MixerChannel> guarded(mixerChannel);
         registerBinding(parameter, channel, mixerChannel,
-                        [guarded, control](int32_t value)
+                        [this, guarded, control, id = parameter->id, channel](int32_t value)
                         {
                             if (guarded)
                                 guarded->applyParameterValue(control, value);
+                            if (channel == 0 && (id == kReverbMix1Mute || id == kReverbMix3Mute))
+                            {
+                                reverbReturnEnabled[id == kReverbMix1Mute ? 0 : 1] = value == 1;
+                                updateReverbKnobsEnabled();
+                            }
                         });
     }
     return bound;
@@ -1063,6 +1136,58 @@ void MainWindow::bind(const char* paramGroupName, MixerChannel* mixerChannel, in
     mixerChannel->setDisabled(!fader || !mute);
 }
 
+bool MainWindow::parameterKnown(uint16_t id, uint8_t channel) const
+{
+    return knownParameters.contains(parameterKey(id, channel));
+}
+
+bool MainWindow::parameterKnown(const char* name, uint8_t channel) const
+{
+    const urc_parameter* parameter = urc_find_parameter("mixer", name);
+    return parameter && parameterKnown(parameter->id, channel);
+}
+
+void MainWindow::refreshReadAvailability()
+{
+    QHash<StreamingEffects*, bool> effects;
+    bool duckerComplete = true;
+    for (uint8_t channel = 0; channel < duckerSlots.size(); ++channel)
+        duckerComplete &= parameterKnown("PCFX3Type", channel) && parameterKnown("PCFX3Enabled", channel);
+
+    for (const ParameterBinding& binding : bindings)
+    {
+        if (!binding.target)
+            continue;
+        const bool known = parameterKnown(binding.id, binding.channel);
+        if (auto* mixer = qobject_cast<MixerChannel*>(binding.target.data()))
+        {
+            if (binding.name.endsWith("Volume"))
+                mixer->setParameterKnown(MixerChannel::Control::Fader, known);
+            else if (binding.name.endsWith("Mute"))
+                mixer->setParameterKnown(MixerChannel::Control::Mute, known);
+            else if (binding.name.endsWith("Solo"))
+                mixer->setParameterKnown(MixerChannel::Control::Solo, known);
+            else if (binding.name.endsWith("Pan"))
+                mixer->setParameterKnown(MixerChannel::Control::Pan, known);
+        }
+        else if (auto* effect = qobject_cast<StreamingEffects*>(binding.target.data()))
+        {
+            // Type and Enable are coupled. All three Ducker sources share slots.
+            const bool available = known && (!binding.name.startsWith("PCFX3") || duckerComplete);
+            effects[effect] = effects.value(effect, true) && available;
+        }
+        else if (auto* button = qobject_cast<QPushButton*>(binding.target.data()))
+            button->setEnabled(known);
+    }
+    for (auto it = effects.cbegin(); it != effects.cend(); ++it)
+        it.key()->setEffectAvailable(it.value());
+
+    const bool headphonesKnown = parameterKnown("Headphones2Input");
+    ui->headphones1->setEnabled(headphonesKnown);
+    ui->headphones3->setEnabled(headphonesKnown);
+    updateReverbKnobsEnabled();
+}
+
 void MainWindow::readInitialParameters()
 {
     if (!Device::get()
@@ -1077,6 +1202,12 @@ void MainWindow::readInitialParameters()
             button->setEnabled(false);
         }
 
+    knownParameters.clear();
+    pendingReverbSwitch.reset();
+    reverbSwitchFollowup.reset();
+    reverbReturnEnabled.fill(false);
+    setReverbOutputValue(-1);
+    refreshReadAvailability();
     QVector<ParameterReadRequest> requests;
     requests.reserve(bindings.size());
     for (size_t i = 0; i < bindings.size(); i++)
@@ -1140,9 +1271,22 @@ void MainWindow::onParameterRead(int index, int result, int value)
     const ParameterBinding &binding = bindings.at(index);
     if (result == URC_OK)
     {
-        readSucceeded++;
-        if (binding.target)
-            binding.applyValue(value);
+        const urc_parameter* parameter = urc_find_parameter(binding.unit.toLatin1().constData(),
+                                                           binding.name.toLatin1().constData());
+        if (parameter && value >= parameter->minimum && value <= parameter->maximum)
+        {
+            readSucceeded++;
+            knownParameters.insert(parameterKey(binding.id, binding.channel));
+            // Duplicate bindings are two views of the same physical address.
+            for (const ParameterBinding& other : bindings)
+                if (other.target && other.id == binding.id && other.channel == binding.channel)
+                    other.applyValue(value);
+        }
+        else
+        {
+            readFailed++;
+            qWarning() << "Invalid initial parameter value:" << binding.id << value;
+        }
     }
     else
     {
@@ -1169,41 +1313,32 @@ void MainWindow::onInitialReadFinished()
         return;
     }
 
-    // Connecting must never change the hardware. If the initial read is
-    // incomplete, some controls show unread defaults: moving one would
-    // overwrite the real value, so keep the mixer locked until reconnect.
-    if (readFailed > 0)
-    {
-        statusBar()->showMessage(tr("Initial read incomplete: %1 of %2 parameters failed")
-                                     .arg(readFailed).arg(readFailed + readSucceeded));
-        QMessageBox::warning(this, tr("Initial read incomplete"),
-                             tr("%1 parameters could not be read from the device.\n\n"
-                                "The mixer stays locked so that controls showing unread values "
-                                "cannot overwrite your settings. Disconnect and connect again to retry.")
-                                 .arg(readFailed));
-        return;
-    }
-
-    // PCFX3Type/Enabled do not report which source got which Ducker DSP slot.
-    // Resetting them here would discard the user's settings, so instead keep
-    // the Ducker editors blocked while any Ducker is active; the mapping
-    // becomes certain again once all Duckers have been switched off.
+    // Never reset the Ducker slots at connect. An unread source also makes
+    // the shared slot assignment uncertain until all sources are known/off.
     bool duckerActive = false;
+    bool duckerComplete = true;
     for (size_t source = 0; source < duckerSlots.size(); source++)
+    {
         duckerActive |= duckerSelected[source] && duckerEnabled[source];
-    duckerMappingUncertain = duckerActive;
+        duckerComplete &= parameterKnown("PCFX3Type", source) && parameterKnown("PCFX3Enabled", source);
+    }
+    duckerMappingUncertain = duckerActive || !duckerComplete;
+    refreshReadAvailability();
 
     ui->mixerTabs->setEnabled(true);
-    statusBar()->showMessage(duckerActive
-                                 ? tr("Connected. Ducker editing is unavailable until all Duckers are switched off once.")
-                                 : tr("Connected"));
-
-    controlPollTimer.start();
-    pollSoloMute();
+    if (readFailed > 0)
+        statusBar()->showMessage(tr("Initial read incomplete: %1 of %2 parameters failed. Unread controls are disabled.")
+                                 .arg(readFailed).arg(readFailed + readSucceeded));
+    else
+        statusBar()->showMessage(duckerMappingUncertain
+                                     ? tr("Connected. Ducker editing is unavailable until all Duckers are switched off once.")
+                                     : tr("Connected"));
 
     if (urc_device* device = Device::get())
         urc_set_callback(device, &MainWindow::midiCallback, this);
 
+    refreshReverbType();
+    controlPollTimer.start();
     startMeters();
 }
 
@@ -1254,7 +1389,7 @@ void MainWindow::updateHeadphonesMix()
         urc_device* device = Device::get();
         if (!device 
         ||  disconnectRequested 
-        ||  reader)
+        ||  reader || !parameterKnown(parameter->id, 0))
         {
             applyValue(*confirmedValue);
             return;
@@ -1297,6 +1432,7 @@ void MainWindow::midiCallback(const urc_message* message, const uint8_t* raw, si
         const uint16_t id = message->parameter;
         const uint8_t channel = message->channel;
         const int32_t value = message->value;
+        const bool reply = message->type == URC_MSG_REPLY;
 
         qInfo() << "MIDI parameter:"
                 << "type" << message->type
@@ -1304,12 +1440,25 @@ void MainWindow::midiCallback(const urc_message* message, const uint8_t* raw, si
                 << "channel" << channel
                 << "value" << value;
 
-        QMetaObject::invokeMethod(window, [window, id, channel, value]()
+        QMetaObject::invokeMethod(window, [window, id, channel, value, reply]()
             {
                 if (!Device::get()
                 ||  window->disconnectRequested)
                     return;
 
+                if (channel == 0 && isReverbParameter(id))
+                {
+                    // The REV-X reader owns Query/Reply; the callback only
+                    // observes unsolicited Changes, not duplicate replies.
+                    if (!reply)
+                        window->onReverbChange(id, value);
+                    return;
+                }
+                // The control poller owns route and return-mute readbacks.
+                // Ignore echoes of the outstanding Change until Query confirms it.
+                if (channel == 0 && isReverbSwitchParameter(id)
+                    && (reply || (window->pendingReverbSwitch && window->pendingReverbSwitch->id == id)))
+                    return;
                 window->applyIncomingParameter(id, channel, value);
             },
             Qt::QueuedConnection
@@ -1563,9 +1712,7 @@ void MainWindow::applyIncomingParameter(uint16_t id, uint8_t channel, int32_t va
     for (StreamingEffects* effect : findChildren<StreamingEffects*>())
         effect->applyIncomingParameter(id, channel, value);
 
-    if (revxEditor && channel == 0)
-        revxEditor->applyIncomingParameter(id, value);
-
+    bool newlyKnown = false;
     for (const ParameterBinding& binding : bindings)
     {
         if (binding.id != id
@@ -1573,16 +1720,27 @@ void MainWindow::applyIncomingParameter(uint16_t id, uint8_t channel, int32_t va
         ||  !binding.target)
             continue;
 
+        const urc_parameter* parameter = urc_find_parameter(binding.unit.toLatin1().constData(),
+                                                           binding.name.toLatin1().constData());
+        if (!parameter || value < parameter->minimum || value > parameter->maximum)
+            continue;
+        if (!parameterKnown(id, channel))
+        {
+            knownParameters.insert(parameterKey(id, channel));
+            newlyKnown = true;
+        }
         binding.applyValue(value);
     }
+    if (newlyKnown && !reader)
+        refreshReadAvailability();
 }
  
-void MainWindow::pollSoloMute()
+void MainWindow::pollMixerControls()
 {
     if (!Device::get()
     ||  disconnectRequested
     ||  reader
-    ||  controlPollReader)
+    ||  controlPollReader || revxReader)
         return;
 
     QVector<ParameterReadRequest> requests;
@@ -1596,6 +1754,36 @@ void MainWindow::pollSoloMute()
         ||  binding.unit != "mixer")
             continue;
 
+        // A switch transaction is serialized ahead of ordinary control polls.
+        // Only one write is sent at a time; a follow-up is queued after readback.
+        if (pendingReverbSwitch)
+        {
+            if (binding.id == pendingReverbSwitch->id && binding.channel == pendingReverbSwitch->channel)
+            {
+                requests.push_back(*pendingReverbSwitch);
+                bindingIndices.push_back(i);
+                break;
+            }
+            continue;
+        }
+        if (binding.name == "ReverbOutput")
+        {
+            if (!parameterKnown(binding.id, binding.channel))
+            {
+                requests.prepend({binding.id, binding.channel});
+                bindingIndices.prepend(i);
+            }
+            continue;
+        }
+        if (binding.name == "InputReverbSend")
+        {
+            if (!parameterKnown(binding.id, binding.channel))
+            {
+                requests.push_back({binding.id, binding.channel});
+                bindingIndices.push_back(i);
+            }
+            continue;
+        }
         if (!binding.name.endsWith("Solo")
         &&  !binding.name.endsWith("Mute"))
             continue;
@@ -1619,7 +1807,7 @@ void MainWindow::pollSoloMute()
         poller,
         &ParameterReader::parameterRead,
         this,
-        [this, bindingIndices](int index, int result, int value)
+        [this, bindingIndices, requests](int index, int result, int value)
         {
             if (disconnectRequested
             ||  index < 0
@@ -1628,9 +1816,47 @@ void MainWindow::pollSoloMute()
 
             const ParameterBinding& binding = bindings.at(bindingIndices.at(index));
 
+            if (binding.channel == 0 && isReverbSwitchParameter(binding.id))
+            {
+                const auto requested = requests.at(index).writeValue;
+                // An ordinary poll may already have been in flight when the
+                // user clicked. Do not let its old value confirm the new write.
+                if (!requested && pendingReverbSwitch && pendingReverbSwitch->id == binding.id)
+                    return;
+                const urc_parameter* parameter = urc_find_parameter("mixer", binding.name.toLatin1().constData());
+                const bool valid = result == URC_OK && parameter
+                    && value >= parameter->minimum && value <= parameter->maximum;
+                if (requested)
+                {
+                    pendingReverbSwitch.reset();
+                    if (valid && value == *requested && reverbSwitchFollowup)
+                        pendingReverbSwitch = reverbSwitchFollowup;
+                    reverbSwitchFollowup.reset();
+                }
+                if (!valid)
+                {
+                    // A failed ordinary poll is not proof that the old value
+                    // changed; a failed write or unread route must be retried.
+                    if (requested || binding.id == kReverbOutput)
+                    {
+                        knownParameters.remove(parameterKey(binding.id, binding.channel));
+                        if (binding.id == kReverbOutput)
+                            setReverbOutputValue(-1);
+                        refreshReadAvailability();
+                    }
+                    if (result == URC_ERR_CLOSED)
+                        disconnectDevice();
+                    if (requested)
+                        statusBar()->showMessage(tr("REV-X parameter %1 could not be confirmed.").arg(binding.id));
+                    return;
+                }
+                if (requested && value != *requested)
+                    statusBar()->showMessage(tr("REV-X parameter %1 differs from the requested value.").arg(binding.id));
+            }
+
             if (result != URC_OK)
             {
-                qWarning() << "Solo/Mute poll failed:"
+                qWarning() << "Control poll failed:"
                            << binding.name
                            << "channel" << binding.channel
                            << "result" << result;
@@ -1640,7 +1866,7 @@ void MainWindow::pollSoloMute()
             if (!binding.target)
                 return;
 
-            binding.applyValue(value);
+            applyIncomingParameter(binding.id, binding.channel, value);
         }
     );
 
@@ -1655,6 +1881,8 @@ void MainWindow::pollSoloMute()
 
             if (disconnectRequested && !reader)
                 finishDisconnect();
+            else if (pendingReverbSwitch)
+                pollMixerControls();
         }
     );
 
@@ -1671,13 +1899,6 @@ bool MainWindow::hasMix1Knob() const
 void MainWindow::setReverbOutputValue(int32_t value)
 {
     reverbOutputValue = value;
-
-    const QSignalBlocker block1(ui->REV_X1Send);
-    const QSignalBlocker block3(ui->REV_X3Send);
-
-    ui->REV_X1Send->setChecked(value == 0);
-    ui->REV_X3Send->setChecked(value == 4);
-
     updateReverbKnobsEnabled();
 }
 
@@ -1702,56 +1923,58 @@ void MainWindow::bindReverbOutput()
         }
     );
 
-    const auto selectOutput =
-        [this, parameter](int output, bool checked)
+    const auto selectOutput = [this, parameter](int output, bool checked)
     {
+        const uint16_t muteId = output == kReverbOutputMix1 ? kReverbMix1Mute : kReverbMix3Mute;
+        if (!Device::get() || disconnectRequested || reader || pendingReverbSwitch
+            || !parameterKnown(parameter->id, 0) || !parameterKnown(muteId, 0))
+        {
+            updateReverbKnobsEnabled();
+            return;
+        }
+
         if (!checked)
         {
-            setReverbOutputValue(reverbOutputValue);
-            return;
+            // Silence only the wet return. Never select another MIX on OFF.
+            if (reverbOutputValue == output)
+                pendingReverbSwitch = ParameterReadRequest{muteId, 0, 0};
         }
-
-        urc_device* device = Device::get();
-
-        if (!device
-        ||  disconnectRequested
-        ||  reader)
+        else if (reverbOutputValue == output)
         {
-            setReverbOutputValue(reverbOutputValue);
-            return;
+            pendingReverbSwitch = ParameterReadRequest{muteId, 0, 1};
         }
-
-        const int result = urc_change_parameter(device, parameter->id, output, 0);
-
-        if (result != URC_OK)
+        else
         {
-            qWarning() << "ReverbOutput error:"
-                       << urc_strerror(result);
-
-            setReverbOutputValue(reverbOutputValue);
-            return;
+            // There is one shared REV-X route. A different MIX is selected
+            // only on explicit ON, and unmuted only after route confirmation.
+            pendingReverbSwitch = ParameterReadRequest{parameter->id, 0, output};
+            reverbSwitchFollowup = ParameterReadRequest{muteId, 0, 1};
         }
-
-        setReverbOutputValue(output);
+        updateReverbKnobsEnabled();
+        pollMixerControls();
     };
+
+    const QString tooltip = tr("REV-X: enable selects this MIX; disable mutes the return without changing the route.");
+    ui->REV_X1Send->setToolTip(tooltip);
+    ui->REV_X3Send->setToolTip(tooltip);
 
     connect(
         ui->REV_X1Send,
-        &QCheckBox::clicked,
+        &QPushButton::clicked,
         this,
         [selectOutput](bool checked)
         {
-            selectOutput(0, checked);
+            selectOutput(kReverbOutputMix1, checked);
         }
     );
 
     connect(
         ui->REV_X3Send,
-        &QCheckBox::clicked,
+        &QPushButton::clicked,
         this,
         [selectOutput](bool checked)
         {
-            selectOutput(4, checked);
+            selectOutput(kReverbOutputMix3, checked);
         }
     );
 }
@@ -1759,17 +1982,13 @@ void MainWindow::bindReverbOutput()
 void MainWindow::setupReverbControls()
 {
     const urc_parameter* typeParam = urc_find_parameter("mixer", "ReverbType");
-    const urc_parameter* timeParam = urc_find_parameter("mixer", "ReverbTime");
-    // Hall, Room and Plate share one RoomSize parameter (same ID).
-    const urc_parameter* roomSizeParam = urc_find_parameter("room", "RoomSize");
-
-    // The type selector and editor button share the effects row; TIME and
-    // REV-X Send stay in the reverb row. Both views keep the same bindings.
+    // REV-X Send and Edit share the top row, with the type selector below.
+    // TIME stays in the reverb row. Both views keep the same bindings.
     ui->otherEffects1Area->setAlignment(Qt::AlignBottom);
     struct ReverbAnchors
     {
         QHBoxLayout* row;
-        QCheckBox* sendSwitch;
+        QPushButton* sendSwitch;
         QWidget* typeContainer;
     };
     const ReverbAnchors anchors[] = {
@@ -1783,57 +2002,25 @@ void MainWindow::setupReverbControls()
         row->removeWidget(sendSwitch);
 
         auto* column = new QVBoxLayout();
-        auto* control = new ReverbControl(typeContainer);
+        auto* control = new ReverbControl(typeContainer, sendSwitch);
         column->addWidget(control);
-        column->addWidget(sendSwitch);
         row->insertLayout(index, column);
 
         reverbControls[i] = control;
         if (typeParam)
             control->setTypeRange(typeParam->minimum, typeParam->maximum);
-        if (timeParam)
-            control->setTimeRange(timeParam->minimum, timeParam->maximum);
-        control->setEnabled(typeParam && timeParam && roomSizeParam);
-        typeContainer->setEnabled(typeParam && timeParam && roomSizeParam);
+        control->setEnabled(typeParam != nullptr);
 
         connect(control, &ReverbControl::typeEdited, this, [this, typeParam](int type)
         {
-            if (!writeParameter(typeParam, type))
-                return;
-            // The device now loads the type's preset into the shared
-            // TIME/size/filter parameters: read them back.
-            queryReverbDetails(type);
+            writeParameter(typeParam, type);
         });
-        connect(control, &ReverbControl::timeEdited, this, [this, timeParam](int raw)
+        connect(control, &ReverbControl::timeEdited, this, [this](int raw)
         {
-            writeParameter(timeParam, raw);
+            writeParameter(reverbParameter(revxType == ParamConvert::Delay ? kDelayTime : kReverbTime), raw);
         });
         connect(control, &ReverbControl::editToggled, this, &MainWindow::setRevXEditorOpen);
     }
-
-    if (!typeParam || !timeParam || !roomSizeParam)
-        return;
-
-    const auto forEachControl = [this](auto apply)
-    {
-        for (const QPointer<ReverbControl>& control : reverbControls)
-            if (control)
-                apply(control.data());
-    };
-    registerBinding(typeParam, 0, this, [this, forEachControl](int32_t value)
-    {
-        if (revxEditor && revxEditor->reverbType() != value)
-            revxEditor->close();
-        forEachControl([value](ReverbControl* control) { control->setType(value); });
-    });
-    registerBinding(timeParam, 0, this, [forEachControl](int32_t value)
-    {
-        forEachControl([value](ReverbControl* control) { control->setTime(value); });
-    });
-    registerBinding(roomSizeParam, 0, this, [forEachControl](int32_t value)
-    {
-        forEachControl([value](ReverbControl* control) { control->setRoomSize(value); });
-    });
 }
 
 void MainWindow::setRevXEditorOpen(bool open)
@@ -1853,74 +2040,255 @@ void MainWindow::setRevXEditorOpen(bool open)
         return;
     }
 
-    const int type = reverbControls[0] ? reverbControls[0]->type() : -1;
-    if (revxEditor || type < 0 || !Device::get() || disconnectRequested || reader)
+    if (revxEditor || revxType < 0 || !Device::get() || disconnectRequested || reader || revxReader
+        || !reverbControls[0] || !reverbControls[0]->detailsKnown())
     {
         syncButtons(static_cast<bool>(revxEditor));
         return;
     }
 
-    auto* editor = new RevXEditor(type, this);
+    auto* editor = new RevXEditor(revxType, this);
     revxEditor = editor;
     editor->setAttribute(Qt::WA_DeleteOnClose);
     editor->setModal(false);
-    // Keep the strip's TIME knob in step with edits made in the editor.
-    connect(editor, &StandardEffectEditor::parameterChanged, this, &MainWindow::applyIncomingParameter);
-    connect(editor, &QDialog::finished, this, [syncButtons]() { syncButtons(false); });
+    connect(editor, &StandardEffectEditor::parameterWriteRequested, this, [this, editor](uint16_t id, int32_t value)
+    {
+        if (revxEditor == editor)
+            writeParameter(reverbParameter(id), value);
+    });
+    connect(editor, &QDialog::finished, this, [this, editor, syncButtons]()
+    {
+        if (revxEditor == editor)
+        {
+            revxEditor.clear();
+            syncButtons(false);
+        }
+    });
+    for (auto it = revxValues.cbegin(); it != revxValues.cend(); ++it)
+        editor->applyIncomingParameter(it.key(), it.value());
     syncButtons(true);
     editor->show();
+    queryReverbDetails(revxType);
+}
+
+void MainWindow::setReverbBusy(bool busy, bool blockHeader)
+{
+    for (const QPointer<ReverbControl>& control : reverbControls)
+        if (control)
+            control->setBusy(busy, blockHeader);
+    if (revxEditor)
+        revxEditor->setEnabled(!busy);
+}
+
+void MainWindow::invalidateReverbValue(uint16_t id)
+{
+    revxValues.remove(id);
+    if (revxEditor)
+        revxEditor->invalidateParameter(id);
+    if (id == kReverbTime || id == kRoomSize || id == kDelayTime)
+        for (const QPointer<ReverbControl>& control : reverbControls)
+            if (control)
+            {
+                control->invalidateTime();
+                const uint16_t timeId = revxType == ParamConvert::Delay ? kDelayTime : kReverbTime;
+                if (revxValues.contains(timeId))
+                    control->setTime(revxValues.value(timeId));
+                if (revxType != ParamConvert::Delay && revxValues.contains(kRoomSize))
+                    control->setRoomSize(revxValues.value(kRoomSize));
+            }
+}
+
+void MainWindow::applyReverbValue(uint16_t id, int32_t value)
+{
+    if (id == kReverbType)
+    {
+        revxType = value;
+        const urc_parameter* time = reverbParameter(value == ParamConvert::Delay ? kDelayTime : kReverbTime);
+        for (const QPointer<ReverbControl>& control : reverbControls)
+            if (control)
+            {
+                control->setType(value);
+                if (time)
+                    control->setTimeRange(time->minimum, time->maximum);
+            }
+        return;
+    }
+
+    revxValues.insert(id, value);
+    if (revxEditor)
+        revxEditor->applyIncomingParameter(id, value);
+    // TIME and ROOM SIZE form one display value. Reapply both cached values
+    // after either one arrives; never combine a previous preset with a new one.
+    for (const QPointer<ReverbControl>& control : reverbControls)
+        if (control)
+        {
+            const uint16_t timeId = revxType == ParamConvert::Delay ? kDelayTime : kReverbTime;
+            if (revxValues.contains(timeId))
+                control->setTime(revxValues.value(timeId));
+            if (revxType != ParamConvert::Delay && revxValues.contains(kRoomSize))
+                control->setRoomSize(revxValues.value(kRoomSize));
+        }
 }
 
 bool MainWindow::writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel)
 {
-    urc_device* device = Device::get();
-    if (!parameter || !device || disconnectRequested || reader)
+    if (!parameter || !Device::get() || disconnectRequested || reader || revxReader || channel != 0
+        || revxType < 0 || parameter->id == kDelayStereo || !isReverbParameter(parameter->id))
         return false;
 
-    // The device clamps out-of-range values silently; never rely on that.
-    if (value < parameter->minimum || value > parameter->maximum)
-    {
-        qWarning() << "Refusing out-of-range write:" << parameter->name << value;
-        urc_query_parameter(device, parameter->id, channel);
+    const uint16_t id = parameter->id;
+    if (value < parameter->minimum || value > parameter->maximum
+        || (id != kReverbType && !revxValues.contains(id))
+        || (id != kReverbType && ((revxType == ParamConvert::Delay) != (id >= kDelayStereo))))
         return false;
+
+    if (id == kReverbType)
+    {
+        setRevXEditorOpen(false);
+        revxValues.clear();
+        for (const QPointer<ReverbControl>& control : reverbControls)
+            if (control)
+            {
+                control->setType(revxType);
+                control->invalidateTime();
+            }
+    }
+    else
+    {
+        // Keep the last confirmed value displayed until the readback arrives.
+        applyReverbValue(id, revxValues.value(id));
     }
 
-    const int result = urc_change_parameter(device, parameter->id, value, channel);
-    if (result != URC_OK)
-    {
-        qWarning() << "Write failed:" << parameter->name << urc_strerror(result);
-        // Restore the display from the device.
-        urc_query_parameter(device, parameter->id, channel);
-        return false;
-    }
-
-    // Changes are not acknowledged: update every view of this value locally.
-    applyIncomingParameter(parameter->id, channel, value);
+    QVector<ParameterReadRequest> requests{{id, channel, value}};
+    // Both reverb controls may change together on the device.
+    if (id == kReverbTime)
+        requests.push_back({kRoomSize, 0});
+    else if (id == kRoomSize)
+        requests.push_back({kReverbTime, 0});
+    startReverbRead(requests, id == kReverbType);
     return true;
+}
+
+void MainWindow::refreshReverbType()
+{
+    if (!Device::get() || disconnectRequested || reader)
+        return;
+    setRevXEditorOpen(false);
+    revxValues.clear();
+    for (const QPointer<ReverbControl>& control : reverbControls)
+        if (control)
+            control->invalidateTime();
+    setReverbBusy(true);
+    if (revxReader)
+    {
+        // An external change invalidates every result still queued for the
+        // previous preset. Finish that transaction before issuing new reads.
+        revxRefreshRequested = true;
+        revxReader->requestInterruption();
+        return;
+    }
+    startReverbRead({{kReverbType, 0}}, true);
+}
+
+void MainWindow::onReverbChange(uint16_t id, int32_t value)
+{
+    if (revxWrite && revxWrite->id == id && revxWrite->writeValue == value)
+        return; // A possible echo of our own Change; Query still confirms it.
+    refreshReverbType();
 }
 
 void MainWindow::queryReverbDetails(int type)
 {
-    urc_device* device = Device::get();
-    if (!device)
+    if (type < 0 || type != revxType || revxReader || disconnectRequested || !Device::get())
         return;
-
+    QVector<ParameterReadRequest> requests;
     const char* unit = type == ParamConvert::Delay ? "delay" : "room";
-    static const char* const reverbNames[] = {"ReverbTime", "InitialDelay", "Decay", "RoomSize", "Diffusion",
+    static const char* const reverbNames[] = {"ReverbTime", "RoomSize", "InitialDelay", "Decay", "Diffusion",
                                               "HPF", "LPF", "HiRatio", "LowRatio", "LowFreq"};
-    static const char* const delayNames[] = {"Stereo", "DelayTime", "HighRatio", "Feedback"};
-
-    const auto query = [device, unit](const char* name)
+    static const char* const delayNames[] = {"DelayTime", "Stereo", "HighRatio", "Feedback"};
+    const auto append = [&requests, unit](const char* name)
     {
         if (const urc_parameter* parameter = urc_find_parameter(unit, name))
-            urc_query_parameter(device, parameter->id, 0);
+            requests.push_back({parameter->id, 0});
     };
     if (type == ParamConvert::Delay)
         for (const char* name : delayNames)
-            query(name);
+            append(name);
     else
         for (const char* name : reverbNames)
-            query(name);
+            append(name);
+    startReverbRead(requests);
+}
+
+void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType)
+{
+    if (revxReader || !Device::get() || disconnectRequested)
+        return;
+    if (requests.isEmpty())
+    {
+        setReverbBusy(false);
+        return;
+    }
+    // Ordinary parameter writes must not flash the permanent type/edit row.
+    // Type switches and initial detail reads still lock the header.
+    setReverbBusy(true, readsType || !requests.first().writeValue.has_value());
+    revxWrite.reset();
+    if (requests.first().writeValue)
+        revxWrite = requests.first();
+
+    auto* worker = new ParameterReader(requests, kInitialReadTimeoutMs, this);
+    revxReader = worker;
+    connect(worker, &ParameterReader::parameterRead, this, [this, requests](int index, int result, int value)
+    {
+        if (disconnectRequested || revxRefreshRequested || index < 0 || index >= requests.size())
+            return;
+        const auto& request = requests.at(index);
+        const urc_parameter* parameter = reverbParameter(request.id);
+        if (result == URC_ERR_CLOSED)
+        {
+            disconnectDevice();
+            return;
+        }
+        if (result != URC_OK || !parameter || value < parameter->minimum || value > parameter->maximum)
+        {
+            if (request.id == kReverbType)
+            {
+                revxType = -1;
+                revxValues.clear();
+                for (const QPointer<ReverbControl>& control : reverbControls)
+                    if (control)
+                        control->reset();
+            }
+            else
+                invalidateReverbValue(request.id);
+            statusBar()->showMessage(tr("REV-X parameter %1 could not be confirmed.").arg(request.id));
+            return;
+        }
+        if (request.writeValue && value != *request.writeValue)
+            statusBar()->showMessage(tr("REV-X parameter %1 differs from the requested value.").arg(request.id));
+        applyReverbValue(request.id, value);
+    });
+    connect(worker, &QThread::finished, this, [this, readsType]()
+    {
+        revxReader.clear();
+        revxWrite.reset();
+        if (disconnectRequested)
+        {
+            finishDisconnect();
+            return;
+        }
+        if (revxRefreshRequested)
+        {
+            revxRefreshRequested = false;
+            refreshReverbType();
+        }
+        else if (readsType && revxType >= 0)
+            queryReverbDetails(revxType);
+        else
+            setReverbBusy(false);
+    });
+    connect(worker, &QThread::finished, worker, &QObject::deleteLater);
+    worker->start();
 }
 
 void MainWindow::setInputReverbSendValue(int input, int32_t value)
@@ -1943,18 +2311,25 @@ void MainWindow::setInputReverbSendValue(int input, int32_t value)
 
 void MainWindow::updateReverbKnobsEnabled()
 {
-    const bool mix1Enabled = reverbOutputValue == 0;
-    const bool mix3Enabled = reverbOutputValue == 4;
-
-    for (const auto& knob : reverbKnobs[0])
-        if (knob)
-            knob->setEnabled(mix1Enabled);
-
-    for (const auto& knob : reverbKnobs[1])
-        if (knob)
-            knob->setEnabled(mix3Enabled);
-
-    for (const auto& knob : reverbKnobs[2])
-        if (knob)
-            knob->setEnabled(mix3Enabled);
+    const bool connected = Device::get() && !disconnectRequested && !reader;
+    const bool outputKnown = connected && parameterKnown("ReverbOutput");
+    const bool busy = pendingReverbSwitch.has_value();
+    const bool muteKnown1 = parameterKnown(kReverbMix1Mute, 0);
+    const bool muteKnown3 = parameterKnown(kReverbMix3Mute, 0);
+    const bool active1 = outputKnown && muteKnown1 && reverbOutputValue == kReverbOutputMix1 && reverbReturnEnabled[0];
+    const bool active3 = outputKnown && muteKnown3 && reverbOutputValue == kReverbOutputMix3 && reverbReturnEnabled[1];
+    const QSignalBlocker block1(ui->REV_X1Send);
+    const QSignalBlocker block3(ui->REV_X3Send);
+    ui->REV_X1Send->setChecked(active1);
+    ui->REV_X3Send->setChecked(active3);
+    ui->REV_X1Send->setEnabled(outputKnown && muteKnown1 && !busy);
+    ui->REV_X3Send->setEnabled(outputKnown && muteKnown3 && !busy);
+    // The existing return Mute controls share the same parameters.
+    ui->REV_X1->setParameterKnown(MixerChannel::Control::Mute, connected && muteKnown1 && !busy);
+    ui->REV_X3->setParameterKnown(MixerChannel::Control::Mute, connected && muteKnown3 && !busy);
+    for (size_t mix = 0; mix < 3; ++mix)
+        for (int input = 0; input < reverbKnobs[mix].size(); ++input)
+            if (auto* knob = reverbKnobs[mix][input].data())
+                knob->setEnabled(!busy && parameterKnown("InputReverbSend", input)
+                                 && (mix == 0 ? active1 : mix == 2 && active3));
 }

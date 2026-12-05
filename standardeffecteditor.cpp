@@ -127,7 +127,7 @@ void StandardEffectEditor::bindChoice(QComboBox* control, const char* name)
     });
 }
 
-void StandardEffectEditor::bindToggle(QAbstractButton* control, const char* name, bool inverted)
+void StandardEffectEditor::bindToggle(QAbstractButton* control, const char* name, bool inverted, bool readOnly)
 {
     const urc_parameter* parameter = findParameter(name);
     control->setEnabled(false);
@@ -141,15 +141,22 @@ void StandardEffectEditor::bindToggle(QAbstractButton* control, const char* name
         const QSignalBlocker blocker(control);
         control->setChecked((value != 0) != inverted);
     }});
-    connect(control, &QAbstractButton::toggled, this, [this, index, inverted](bool checked)
-    {
-        send(index, (checked != inverted) ? 1 : 0);
-    });
+    bindings.back().readOnly = readOnly;
+    if (!readOnly)
+        connect(control, &QAbstractButton::toggled, this, [this, index, inverted](bool checked)
+        {
+            send(index, (checked != inverted) ? 1 : 0);
+        });
 }
 
 void StandardEffectEditor::requireValue(QWidget* control, const char* name, int value)
 {
     dependencies.push_back({control, findParameter(name), value});
+}
+
+void StandardEffectEditor::requireKnown(QWidget* control, const char* name)
+{
+    dependencies.push_back({control, findParameter(name), std::nullopt});
 }
 
 void StandardEffectEditor::requestInitialValues()
@@ -168,13 +175,20 @@ void StandardEffectEditor::requestInitialValues()
 void StandardEffectEditor::send(std::size_t index, int value)
 {
     Binding& binding = bindings.at(index);
-    if (!binding.initialized)
+    if (!binding.initialized || binding.readOnly)
         return;
 
     urc_device* device = Device::get();
     if (!device || !binding.control->isEnabled() || value < binding.parameter->minimum || value > binding.parameter->maximum)
     {
         binding.apply(binding.confirmed);
+        return;
+    }
+
+    if (usesConfirmedTransport())
+    {
+        binding.apply(binding.confirmed);
+        emit parameterWriteRequested(binding.parameter->id, value);
         return;
     }
 
@@ -217,11 +231,19 @@ void StandardEffectEditor::applyIncomingParameter(uint16_t id, int32_t value)
         qWarning() << "Unexpected effect parameter value:" << id << value;
 }
 
+void StandardEffectEditor::invalidateParameter(uint16_t id)
+{
+    for (Binding& binding : bindings)
+        if (binding.parameter->id == id)
+            binding.initialized = false;
+    refreshAvailability();
+}
+
 void StandardEffectEditor::refreshAvailability()
 {
     for (const Binding& binding : bindings)
     {
-        bool enabled = binding.initialized && Device::get();
+        bool enabled = binding.initialized && !binding.readOnly && Device::get();
         for (const Dependency& dependency : dependencies)
         {
             if (dependency.control != binding.control)
@@ -231,7 +253,8 @@ void StandardEffectEditor::refreshAvailability()
             {
                 return candidate.parameter == dependency.parameter;
             });
-            enabled = enabled && source != bindings.end() && source->initialized && source->confirmed == dependency.value;
+            enabled = enabled && source != bindings.end() && source->initialized
+                && (!dependency.value || source->confirmed == *dependency.value);
         }
         binding.control->setEnabled(enabled);
     }

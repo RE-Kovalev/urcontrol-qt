@@ -1,6 +1,7 @@
 #include "parameterreader.h"
 
 #include "device.h"
+#include <QDebug>
 
 ParameterReader::ParameterReader(const QVector<ParameterReadRequest>& request, int timeoutMs, QObject *parent)
 : QThread(parent)
@@ -18,6 +19,13 @@ void ParameterReader::run()
             break;
 
         const ParameterReadRequest &req = request.at(index);
+        if (req.writeValue)
+        {
+            const int result = urc_change_parameter(Device::get(), req.id, *req.writeValue, req.channel);
+            if (result != URC_OK)
+                qWarning() << "Parameter write failed:" << req.id << urc_strerror(result);
+            // Even after a failed send, try to recover the actual hardware value.
+        }
         int32_t value = 0;
         const int result = urc_get_parameter(Device::get(), req.id, req.channel, timeoutMs, &value);
 

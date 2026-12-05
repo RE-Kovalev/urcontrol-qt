@@ -17,6 +17,10 @@ public:
 
     int reverbType() const { return type; }
     void applyIncomingParameter(uint16_t id, int32_t value) override;
+    void invalidateParameter(uint16_t id) override;
+
+protected:
+    bool usesConfirmedTransport() const override { return true; }
 
 private:
     void addDial(class QGridLayout* grid, int row, int column, const char* name, const QString& caption,

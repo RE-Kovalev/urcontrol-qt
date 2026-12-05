@@ -3,17 +3,18 @@
 
 // Raw protocol value to display value conversions for REV-X.
 //
-// Every conversion here is backed by calibration points read from the
-// official dspMixFx application against the same hardware state. See
-// docs/PROTOCOL.md ("Value conversions") for the evidence and the open
-// calibration list. Do not add a formula that is not backed by data:
-// return std::nullopt instead.
+// Reverb seconds are backed by calibration points read from dspMixFx.
+// DelayTime uses the documented catalog resolution of 0.1 ms per step.
+// reverbTimeSeconds returns measured values only. reverbTimeText may
+// display provisional Hall estimates with a ~ prefix.
 
 #include <QString>
 #include <optional>
 
 namespace ParamConvert
 {
+
+QString reverbFrequencyText(int raw);
 
 // REV-X types as stored in mixer/ReverbType (id 65). The UR22C accepts 0..3.
 enum ReverbType
@@ -24,13 +25,16 @@ enum ReverbType
     Delay = 3
 };
 
+QString initialDelayText(int raw);
 QString reverbTypeName(int type);
+QString delayTimeText(int raw);
 
 // REV-X TIME (id 66, 0..69). The displayed seconds depend on the reverb type
-// AND on ROOM SIZE (id 71), so the conversion is a sparse table of verified
-// (type, roomSize, raw) points. Unknown combinations return std::nullopt.
+// AND on ROOM SIZE (id 71). Hall has a full reference table and measured
+// room-size anchors at raw 69. Other combinations are sparse.
+// Unknown combinations return std::nullopt.
 std::optional<double> reverbTimeSeconds(int type, int raw, int roomSize);
-QString reverbTimeText(int type, int raw, int roomSize);   // "1.21 s" or "step 11"
+QString reverbTimeText(int type, int raw, int roomSize);   // "1.21 s", "~1.21 s" or "? s"
 
 } // namespace ParamConvert
 

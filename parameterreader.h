@@ -4,6 +4,7 @@
 #include <QThread>
 #include <QVector>
 #include <cstdint>
+#include <optional>
 
 #include <urcontrol.h>
 
@@ -12,6 +13,7 @@ struct ParameterReadRequest
 {
     uint16_t id;
     uint8_t channel;
+    std::optional<int32_t> writeValue = std::nullopt;
 };
 
 class ParameterReader : public QThread

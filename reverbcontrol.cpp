@@ -8,8 +8,9 @@
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
+#include <QHBoxLayout>
 
-ReverbControl::ReverbControl(QWidget* typeContainer, QWidget* parent)
+ReverbControl::ReverbControl(QWidget* typeContainer, QPushButton* sendButton, QWidget* parent)
     : QWidget(parent)
     , typeBox(new QComboBox(typeContainer))
     , timeKnob(new AudioKnob(this))
@@ -24,10 +25,10 @@ ReverbControl::ReverbControl(QWidget* typeContainer, QWidget* parent)
     caption->setAlignment(Qt::AlignCenter);
     timeLabel->setAlignment(Qt::AlignCenter);
     timeKnob->setMinimumSize(56, 56);
+    timeKnob->setTracking(false);
 
     typeBox->setToolTip(tr("REV-X type. Changing it loads the type's preset on the device."));
-    timeKnob->setToolTip(tr("REV-X reverb time. Seconds are shown only for calibrated values; "
-                            "otherwise the raw step is shown."));
+    timeKnob->setToolTip(tr("REV-X time. Delay is shown in milliseconds; reverb seconds are shown only for calibrated values."));
 
     editButton->setCheckable(true);
     // Match the two rows of the adjacent streaming effect controls.
@@ -41,7 +42,11 @@ ReverbControl::ReverbControl(QWidget* typeContainer, QWidget* parent)
     auto* typeLayout = new QVBoxLayout(typeContainer);
     typeLayout->setContentsMargins(0, 0, 0, 0);
     typeLayout->setSpacing(2);
-    typeLayout->addWidget(editButton);
+    auto* buttonRow = new QHBoxLayout();
+    buttonRow->setSpacing(2);
+    buttonRow->addWidget(sendButton, 1);
+    buttonRow->addWidget(editButton, 1);
+    typeLayout->addLayout(buttonRow);
     typeLayout->addWidget(typeBox);
     layout->addWidget(caption);
     layout->addWidget(timeKnob, 0, Qt::AlignHCenter);
@@ -50,13 +55,22 @@ ReverbControl::ReverbControl(QWidget* typeContainer, QWidget* parent)
     connect(typeBox, QOverload<int>::of(&QComboBox::activated), this, [this](int index)
     {
         const int type = typeBox->itemData(index).toInt();
-        if (type != currentType)
+        if (busy)
+        {
+            // Keep the header stable during a parameter transaction, but
+            // never leave an unsubmitted effect type selected.
+            const QSignalBlocker blocker(typeBox);
+            typeBox->setCurrentIndex(typeBox->findData(currentType));
+            return;
+        }
+        if (currentType >= 0 && type != currentType)
             emit typeEdited(type);
     });
     connect(editButton, &QPushButton::clicked, this, &ReverbControl::editToggled);
     connect(timeKnob, &QDial::valueChanged, this, [this](int value)
     {
-        emit timeEdited(value);
+        if (!busy && detailsKnown())
+            emit timeEdited(value);
     });
 
     reset();
@@ -79,6 +93,8 @@ void ReverbControl::setTimeRange(int minimum, int maximum)
 
 void ReverbControl::setType(int type)
 {
+    if (currentType != type)
+        invalidateTime();
     currentType = type;
     const QSignalBlocker blocker(typeBox);
     typeBox->setCurrentIndex(typeBox->findData(type));
@@ -105,8 +121,29 @@ void ReverbControl::setEditorOpen(bool open)
     editButton->setChecked(open);
 }
 
+void ReverbControl::setBusy(bool value, bool blockHeader)
+{
+    busy = value;
+    headerBusy = value && blockHeader;
+    updateState();
+}
+
+void ReverbControl::invalidateTime()
+{
+    currentTime = currentRoomSize = -1;
+    updateState();
+}
+
+bool ReverbControl::detailsKnown() const
+{
+    return currentType >= 0 && currentTime >= 0
+        && (currentType == ParamConvert::Delay || currentRoomSize >= 0);
+}
+
 void ReverbControl::reset()
 {
+    busy = false;
+    headerBusy = false;
     currentType = currentTime = currentRoomSize = -1;
     const QSignalBlocker blocker(typeBox);
     typeBox->setCurrentIndex(-1);
@@ -115,16 +152,14 @@ void ReverbControl::reset()
 
 void ReverbControl::updateState()
 {
-    // A control is editable only once its device value is known.
-    typeBox->setEnabled(currentType >= 0);
-    editButton->setEnabled(currentType >= 0);
+    typeBox->setEnabled(!headerBusy && currentType >= 0);
+    editButton->setEnabled(!headerBusy && detailsKnown());
+    timeKnob->setEnabled(!busy && detailsKnown());
 
-    // TIME does not apply to Delay (its time lives in the editor).
-    const bool timeApplies = currentType >= 0 && currentType != ParamConvert::Delay;
-    timeKnob->setEnabled(timeApplies && currentTime >= 0);
-
-    if (!timeApplies || currentTime < 0)
-        timeLabel->setText(QStringLiteral("—"));
+    if (!detailsKnown())
+        timeLabel->setText(QStringLiteral("?"));
+    else if (currentType == ParamConvert::Delay)
+        timeLabel->setText(ParamConvert::delayTimeText(currentTime));
     else
         timeLabel->setText(ParamConvert::reverbTimeText(currentType, currentTime, currentRoomSize));
 }
