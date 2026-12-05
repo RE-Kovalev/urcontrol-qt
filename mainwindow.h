@@ -140,6 +140,5 @@ private:
 
     void applyIncomingParameter(uint16_t id, uint8_t channel, int32_t value);
 
-    void hideRetainSizeW(QWidget* widget);
 };
 #endif // MAINWINDOW_H

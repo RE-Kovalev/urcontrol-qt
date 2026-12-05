@@ -153,9 +153,6 @@ MainWindow::MainWindow(QWidget *parent)
 
     ui->DAW1->setFaderDisabled(hasMix1Knob()); // Disable fader for mix1
 
-    hideRetainSizeW(ui->REV_XSE3); // Disable Streaming effets for REV-X
-
-
     initialization = false;
     if (!result)
         ui->connectButton->setDisabled(true);
@@ -770,9 +767,6 @@ void MainWindow::configureStaticStreamingEffects()
     });
     bindStreamingEffect(ui->MainSE3, "MainMix3FXEnabled", "MainMix3FXType", 0);
 
-    // REV-X is not a Streaming Effect. It is hidden by the existing constructor.
-    ui->REV_XSE3->setVariants({tr("No Effect")});
-    ui->REV_XSE3->setEffectAvailable(false);
 }
 
 void MainWindow::alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QHBoxLayout* mixer)
@@ -1769,19 +1763,27 @@ void MainWindow::setupReverbControls()
     // Hall, Room and Plate share one RoomSize parameter (same ID).
     const urc_parameter* roomSizeParam = urc_find_parameter("room", "RoomSize");
 
-    // Put the controls in the REV-X column, above the "REV-X Send" switch.
-    const std::pair<QHBoxLayout*, QCheckBox*> anchors[] = {
-        {ui->otherRev1, ui->REV_X1Send},
-        {ui->otherRev3, ui->REV_X3Send},
+    // The type selector and editor button share the effects row; TIME and
+    // REV-X Send stay in the reverb row. Both views keep the same bindings.
+    ui->otherEffects1Area->setAlignment(Qt::AlignBottom);
+    struct ReverbAnchors
+    {
+        QHBoxLayout* row;
+        QCheckBox* sendSwitch;
+        QWidget* typeContainer;
+    };
+    const ReverbAnchors anchors[] = {
+        {ui->otherRev1, ui->REV_X1Send, ui->REV_XType1},
+        {ui->otherRev3, ui->REV_X3Send, ui->REV_XType3},
     };
     for (size_t i = 0; i < reverbControls.size(); i++)
     {
-        auto [row, sendSwitch] = anchors[i];
+        auto [row, sendSwitch, typeContainer] = anchors[i];
         const int index = row->indexOf(sendSwitch);
         row->removeWidget(sendSwitch);
 
         auto* column = new QVBoxLayout();
-        auto* control = new ReverbControl();
+        auto* control = new ReverbControl(typeContainer);
         column->addWidget(control);
         column->addWidget(sendSwitch);
         row->insertLayout(index, column);
@@ -1792,6 +1794,7 @@ void MainWindow::setupReverbControls()
         if (timeParam)
             control->setTimeRange(timeParam->minimum, timeParam->maximum);
         control->setEnabled(typeParam && timeParam && roomSizeParam);
+        typeContainer->setEnabled(typeParam && timeParam && roomSizeParam);
 
         connect(control, &ReverbControl::typeEdited, this, [this, typeParam](int type)
         {
@@ -1954,12 +1957,4 @@ void MainWindow::updateReverbKnobsEnabled()
     for (const auto& knob : reverbKnobs[2])
         if (knob)
             knob->setEnabled(mix3Enabled);
-}
-
-void MainWindow::hideRetainSizeW(QWidget* widget)
-{
-    QSizePolicy policy = widget->sizePolicy();
-    policy.setRetainSizeWhenHidden(true);
-    widget->setSizePolicy(policy);
-    widget->setVisible(false);
 }

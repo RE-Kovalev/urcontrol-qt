@@ -4,18 +4,17 @@
 #include "paramconvert.h"
 
 #include <QComboBox>
-#include <QHBoxLayout>
 #include <QLabel>
 #include <QPushButton>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
 
-ReverbControl::ReverbControl(QWidget* parent)
+ReverbControl::ReverbControl(QWidget* typeContainer, QWidget* parent)
     : QWidget(parent)
-    , typeBox(new QComboBox(this))
+    , typeBox(new QComboBox(typeContainer))
     , timeKnob(new AudioKnob(this))
     , timeLabel(new QLabel(this))
-    , editButton(new QPushButton(QStringLiteral("E"), this))
+    , editButton(new QPushButton(QStringLiteral("E"), typeContainer))
 {
     auto* layout = new QVBoxLayout(this);
     layout->setContentsMargins(0, 0, 0, 0);
@@ -31,17 +30,19 @@ ReverbControl::ReverbControl(QWidget* parent)
                             "otherwise the raw step is shown."));
 
     editButton->setCheckable(true);
-    editButton->setFixedWidth(28);
-    // Stay one mixer column wide; the combo shares the width with the button.
+    // Match the two rows of the adjacent streaming effect controls.
     typeBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    editButton->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    editButton->setMinimumWidth(32);
     setSizePolicy(QSizePolicy::Fixed, QSizePolicy::Preferred);
     setFixedWidth(124);
     editButton->setToolTip(tr("Edit REV-X parameters"));
 
-    auto* typeRow = new QHBoxLayout();
-    typeRow->addWidget(typeBox, 1);
-    typeRow->addWidget(editButton);
-    layout->addLayout(typeRow);
+    auto* typeLayout = new QVBoxLayout(typeContainer);
+    typeLayout->setContentsMargins(0, 0, 0, 0);
+    typeLayout->setSpacing(2);
+    typeLayout->addWidget(editButton);
+    typeLayout->addWidget(typeBox);
     layout->addWidget(caption);
     layout->addWidget(timeKnob, 0, Qt::AlignHCenter);
     layout->addWidget(timeLabel);
