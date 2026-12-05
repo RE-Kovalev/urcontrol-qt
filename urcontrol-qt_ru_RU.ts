@@ -1292,32 +1292,32 @@ The mixer stays locked so that controls showing unread values cannot overwrite y
 <context>
     <name>ParamConvert</name>
     <message>
-        <location filename="paramconvert.cpp" line="115"/>
+        <location filename="paramconvert.cpp" line="31"/>
         <source>Hall</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="116"/>
+        <location filename="paramconvert.cpp" line="32"/>
         <source>Room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="117"/>
+        <location filename="paramconvert.cpp" line="33"/>
         <source>Plate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="118"/>
+        <location filename="paramconvert.cpp" line="34"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="119"/>
+        <location filename="paramconvert.cpp" line="35"/>
         <source>Type %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="141"/>
+        <location filename="paramconvert.cpp" line="57"/>
         <source>step %1</source>
         <translation type="unfinished"></translation>
     </message>

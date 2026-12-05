@@ -96,7 +96,7 @@ The Ducker (`PCFX3*`) uses two shared DSP slots for three sources. The device do
 
 ## 4. Value conversions
 
-Source data are pairs of (dspMixFx display, raw value read on Linux) for the **same hardware state**. The unit was moved straight from the Mac to Linux, and unchanged values were cross-checked across sessions. Code: `paramconvert.cpp`. Tests: `tests/tst_paramconvert.cpp`.
+Source data are pairs of (dspMixFx display, raw value read on Linux) for the **same hardware state**. The unit was moved straight from the Mac to Linux, and unchanged values were cross-checked across sessions. REV-X conversions are implemented in `paramconvert.cpp` and tested in `tests/tst_paramconvert.cpp`. Volume and pan calibration findings are retained here for future implementation.
 
 ### 4.1 Volume table "V" (faders, REV-X sends, REV-X return), raw 0..127
 
@@ -109,7 +109,7 @@ Source data are pairs of (dspMixFx display, raw value read on Linux) for the **s
 | 88 | -3.75 dB | Music fader |
 | 103 | 0.00 dB | unity (library anchor) |
 
-**Not linear.** A straight line through 79 and 103 predicts -14 dB at 47, but dspMixFx shows -18 dB. Current model (`kVolumeSegments`):
+**Not linear.** A straight line through 79 and 103 predicts -14 dB at 47, but dspMixFx shows -18 dB. Candidate model (not implemented in the GUI):
 
 | raw | dB | status |
 |---|---|---|
@@ -119,7 +119,7 @@ Source data are pairs of (dspMixFx display, raw value read on Linux) for the **s
 | 1..13 | -74 + 2·(raw-1) | *unverified* (chosen to meet library anchor 1 = -74 dB) |
 | 0 | -inf | library |
 
-The GUI prefixes unverified values with `~`.
+The volume conversion is not implemented in the GUI. The lower range still requires calibration.
 
 ### 4.2 REV-X TIME
 Yamaha's REV-X displays reverb time as a function of type **and room size**, as consoles of the same family document. Verified points so far are (type, RoomSize, raw → seconds):
