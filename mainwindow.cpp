@@ -1330,16 +1330,37 @@ void MainWindow::onInitialReadFinished()
         return;
     }
 
-    // Never reset the Ducker slots at connect. An unread source also makes
-    // the shared slot assignment uncertain until all sources are known/off.
-    bool duckerActive = false;
-    bool duckerComplete = true;
-    for (size_t source = 0; source < duckerSlots.size(); source++)
+    // PCFX3Type/Enabled do not report historical Ducker DSP slot order.
+    // Disable all three channels before allowing new Ducker assignments.
+    const urc_parameter* duckerEnabledParam = urc_find_parameter("mixer", "PCFX3Enabled");
+    const urc_parameter* duckerTypeParam = urc_find_parameter("mixer", "PCFX3Type");
+    bool duckerResetSucceeded = duckerEnabledParam != nullptr && duckerTypeParam != nullptr;
+    if (urc_device* device = Device::get())
     {
-        duckerActive |= duckerSelected[source] && duckerEnabled[source];
-        duckerComplete &= parameterKnown("PCFX3Type", source) && parameterKnown("PCFX3Enabled", source);
+        if (duckerEnabledParam)
+            for (uint8_t channel = 0; channel < duckerSlots.size(); channel++)
+            {
+                const int result = urc_change_parameter(device, duckerEnabledParam->id, 0, channel);
+                if (result == URC_OK)
+                    applyIncomingParameter(duckerEnabledParam->id, channel, 0);
+                else
+                    duckerResetSucceeded = false;
+            }
+
+        if (duckerTypeParam)
+            for (uint8_t channel = 0; channel < duckerSlots.size(); channel++)
+            {
+                const int result = urc_change_parameter(device, duckerTypeParam->id, 0, channel);
+                if (result == URC_OK)
+                    applyIncomingParameter(duckerTypeParam->id, channel, 0);
+                else
+                    duckerResetSucceeded = false;
+            }
     }
-    duckerMappingUncertain = duckerActive || !duckerComplete;
+    else
+        duckerResetSucceeded = false;
+
+    duckerMappingUncertain = !duckerResetSucceeded;
     refreshReadAvailability();
 
     ui->mixerTabs->setEnabled(true);
@@ -1347,9 +1368,7 @@ void MainWindow::onInitialReadFinished()
         statusBar()->showMessage(tr("Initial read incomplete: %1 of %2 parameters failed. Unread controls are disabled.")
                                  .arg(readFailed).arg(readFailed + readSucceeded));
     else
-        statusBar()->showMessage(duckerMappingUncertain
-                                     ? tr("Connected. Ducker editing is unavailable until all Duckers are switched off once.")
-                                     : tr("Connected"));
+        statusBar()->showMessage(tr("Connected"));
 
     if (urc_device* device = Device::get())
         urc_set_callback(device, &MainWindow::midiCallback, this);

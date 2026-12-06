@@ -1249,34 +1249,29 @@ Select the mixer control port (usually &quot;… MIDI 2&quot;), not the DIN MIDI
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1347"/>
+        <location filename="mainwindow.cpp" line="1368"/>
         <source>Initial read incomplete: %1 of %2 parameters failed. Unread controls are disabled.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1974"/>
+        <location filename="mainwindow.cpp" line="1993"/>
         <source>REV-X: enable selects this MIX; disable mutes the return without changing the route.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1867"/>
-        <location filename="mainwindow.cpp" line="2279"/>
+        <location filename="mainwindow.cpp" line="1886"/>
+        <location filename="mainwindow.cpp" line="2298"/>
         <source>REV-X parameter %1 could not be confirmed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1871"/>
-        <location filename="mainwindow.cpp" line="2283"/>
+        <location filename="mainwindow.cpp" line="1890"/>
+        <location filename="mainwindow.cpp" line="2302"/>
         <source>REV-X parameter %1 differs from the requested value.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1351"/>
-        <source>Connected. Ducker editing is unavailable until all Duckers are switched off once.</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="mainwindow.cpp" line="1352"/>
+        <location filename="mainwindow.cpp" line="1371"/>
         <source>Connected</source>
         <translation type="unfinished"></translation>
     </message>
