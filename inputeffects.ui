@@ -123,11 +123,9 @@
    <item>
     <widget class="StreamingEffects" name="secondStandardEffect" native="true"/>
    </item>
-   <item>
-    <widget class="StreamingEffects" name="streamingEffect" native="true"/>
-   </item>
   </layout>
  </widget>
+ <layoutdefault spacing="3" margin="3"/>
  <customwidgets>
   <customwidget>
    <class>StreamingEffects</class>

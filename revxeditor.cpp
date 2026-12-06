@@ -29,7 +29,10 @@ RevXEditor::RevXEditor(int type, QWidget* parent)
     setWindowTitle(tr("REV-X - %1").arg(ParamConvert::reverbTypeName(type)));
 
     auto* layout = new QVBoxLayout(this);
+    layout->setContentsMargins(3, 3, 3, 3);
+    layout->setSpacing(3);
     auto* grid = new QGridLayout();
+    grid->setSpacing(3);
     layout->addLayout(grid);
 
     if (type == ParamConvert::Delay)
@@ -62,6 +65,7 @@ void RevXEditor::addDial(QGridLayout* grid, int row, int column, const char* nam
                          Formatter formatter)
 {
     auto* cell = new QVBoxLayout();
+    cell->setSpacing(3);
     auto* title = new QLabel(caption, this);
     auto* dial = new AudioKnob(this);
     auto* value = new QLabel(QStringLiteral("?"), this);

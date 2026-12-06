@@ -10,11 +10,12 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 
-ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
+ReverbControl::ReverbControl(QWidget* parent)
     : QWidget(parent)
     , typeBox(new QComboBox(this))
     , timeKnob(new AudioKnob(this))
     , timeLabel(new QLabel(this))
+    , sendButton(new QPushButton(QStringLiteral("⏻"), this))
     , editButton(new QPushButton(QStringLiteral("E"), this))
 {
     auto* layout = new QVBoxLayout(this);
@@ -31,6 +32,11 @@ ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
     typeBox->setToolTip(tr("REV-X type. Changing it loads the type's preset on the device."));
     timeKnob->setToolTip(caption->text());
 
+    sendButton->setCheckable(true);
+    sendButton->setEnabled(false);
+    sendButton->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    sendButton->setMinimumWidth(32);
+    sendButton->setToolTip(tr("REV-X: enable selects this MIX; disable mutes the return without changing the route."));
     editButton->setCheckable(true);
     // Match the two rows of the adjacent streaming effect controls.
     typeBox->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
@@ -63,6 +69,7 @@ ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
         if (currentType >= 0 && type != currentType)
             emit typeEdited(type);
     });
+    connect(sendButton, &QPushButton::clicked, this, &ReverbControl::sendToggled);
     connect(editButton, &QPushButton::clicked, this, &ReverbControl::editToggled);
     connect(timeKnob, &QDial::valueChanged, this, [this](int value)
     {
@@ -71,6 +78,13 @@ ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
     });
 
     reset();
+}
+
+void ReverbControl::setSendState(bool checked, bool enabled)
+{
+    const QSignalBlocker blocker(sendButton);
+    sendButton->setChecked(checked);
+    sendButton->setEnabled(enabled);
 }
 
 void ReverbControl::setTypeRange(int minimum, int maximum)

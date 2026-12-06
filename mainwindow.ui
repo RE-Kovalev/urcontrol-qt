@@ -89,7 +89,7 @@
        <bool>false</bool>
       </property>
       <property name="currentIndex">
-       <number>0</number>
+       <number>1</number>
       </property>
       <widget class="QWidget" name="mixer1Area">
        <attribute name="title">
@@ -106,18 +106,11 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>899</width>
-             <height>695</height>
+             <width>903</width>
+             <height>708</height>
             </rect>
            </property>
-           <layout class="QVBoxLayout" name="verticalLayout_5" stretch="0,0,0,0,0,0">
-            <item>
-             <widget class="QLabel" name="StandardEffects1Label">
-              <property name="text">
-               <string>Input effects</string>
-              </property>
-             </widget>
-            </item>
+           <layout class="QVBoxLayout" name="verticalLayout_5" stretch="0,0,1">
             <item>
              <layout class="QHBoxLayout" name="standardEffects1Area" stretch="0,1">
               <item>
@@ -135,34 +128,7 @@
                  <widget class="QWidget" name="VoiceEffects1Placeholder" native="true"/>
                 </item>
                 <item>
-                 <widget class="QWidget" name="REV_XType1" native="true">
-                  <widget class="QPushButton" name="REV_X1Send">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                     <horstretch>1</horstretch>
-                     <verstretch>0</verstretch>
-                    </sizepolicy>
-                   </property>
-                   <property name="minimumSize">
-                    <size>
-                     <width>32</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="text">
-                    <string>⏻</string>
-                   </property>
-                   <property name="toolTip">
-                    <string>REV-X Send</string>
-                   </property>
-                   <property name="checkable">
-                    <bool>true</bool>
-                   </property>
-                   <property name="enabled">
-                    <bool>false</bool>
-                   </property>
-                  </widget>
-                 </widget>
+                 <widget class="QWidget" name="REV_XType1" native="true"/>
                 </item>
                 <item>
                  <widget class="QWidget" name="MainEffects1Placeholder" native="true"/>
@@ -170,13 +136,6 @@
                </layout>
               </item>
              </layout>
-            </item>
-            <item>
-             <widget class="QLabel" name="REV_X1Label">
-              <property name="text">
-               <string>REV-X</string>
-              </property>
-             </widget>
             </item>
             <item>
              <layout class="QHBoxLayout" name="mixer1RevArea" stretch="0,1">
@@ -223,13 +182,6 @@
                </layout>
               </item>
              </layout>
-            </item>
-            <item>
-             <widget class="QLabel" name="ChannelMixer1Label">
-              <property name="text">
-               <string>Channel mix</string>
-              </property>
-             </widget>
             </item>
             <item>
              <layout class="QHBoxLayout" name="mixer1MixArea" stretch="0,1">
@@ -356,77 +308,35 @@
             <rect>
              <x>0</x>
              <y>0</y>
-             <width>899</width>
-             <height>695</height>
+             <width>903</width>
+             <height>708</height>
             </rect>
            </property>
-           <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,0,0,0,0">
+           <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,1">
             <item>
-             <widget class="QLabel" name="StandardEffects3Label">
-              <property name="text">
-               <string>Input / Streaming effects</string>
-              </property>
-             </widget>
-            </item>
-            <item>
-             <layout class="QHBoxLayout" name="standardEffects3Area" stretch="0,1">
-              <item>
+             <layout class="QGridLayout" name="standardEffects3Area" rowstretch="0,0" columnstretch="0,1,1,1,1,1">
+              <item row="0" column="0">
                <layout class="QHBoxLayout" name="inputEffects3"/>
               </item>
-              <item>
-               <layout class="QGridLayout" name="otherStreamingEffects3Area" rowstretch="1,0" columnstretch="1,1,1,1,1">
-                <item row="1" column="0">
-                 <widget class="StreamingEffects" name="DAWSE3" native="true"/>
-                </item>
-                <item row="1" column="1">
-                 <widget class="StreamingEffects" name="MusicSE3" native="true"/>
-                </item>
-                <item row="1" column="2">
-                 <widget class="StreamingEffects" name="VoiceSE3" native="true"/>
-                </item>
-                <item row="0" column="3">
-                 <widget class="QWidget" name="REV_XType3" native="true">
-                  <widget class="QPushButton" name="REV_X3Send">
-                   <property name="sizePolicy">
-                    <sizepolicy hsizetype="Ignored" vsizetype="Fixed">
-                     <horstretch>1</horstretch>
-                     <verstretch>0</verstretch>
-                    </sizepolicy>
-                   </property>
-                   <property name="minimumSize">
-                    <size>
-                     <width>32</width>
-                     <height>0</height>
-                    </size>
-                   </property>
-                   <property name="text">
-                    <string>⏻</string>
-                   </property>
-                   <property name="toolTip">
-                    <string>REV-X Send</string>
-                   </property>
-                   <property name="checkable">
-                    <bool>true</bool>
-                   </property>
-                   <property name="enabled">
-                    <bool>false</bool>
-                   </property>
-                  </widget>
-                 </widget>
-                </item>
-                <item row="1" column="4">
-                 <widget class="StreamingEffects" name="MainSE3" native="true"/>
-                </item>
-               </layout>
+              <item row="0" column="4">
+               <widget class="QWidget" name="REV_XType3" native="true"/>
+              </item>
+              <item row="1" column="0">
+               <layout class="QHBoxLayout" name="inputStreamingEffects3"/>
+              </item>
+              <item row="1" column="1">
+               <widget class="StreamingEffects" name="DAWSE3" native="true"/>
+              </item>
+              <item row="1" column="2">
+               <widget class="StreamingEffects" name="MusicSE3" native="true"/>
+              </item>
+              <item row="1" column="3">
+               <widget class="StreamingEffects" name="VoiceSE3" native="true"/>
+              </item>
+              <item row="1" column="5">
+               <widget class="StreamingEffects" name="MainSE3" native="true"/>
               </item>
              </layout>
-            </item>
-            <item>
-             <widget class="QLabel" name="REV_X3Label">
-              <property name="text">
-               <string>REV-X</string>
-              </property>
-             </widget>
             </item>
             <item>
              <layout class="QHBoxLayout" name="mixer3RevArea" stretch="0,1">
@@ -473,13 +383,6 @@
                </layout>
               </item>
              </layout>
-            </item>
-            <item>
-             <widget class="QLabel" name="ChannelMixer3Label">
-              <property name="text">
-               <string>Channel mixer</string>
-              </property>
-             </widget>
             </item>
             <item>
              <layout class="QHBoxLayout" name="mixer3MixArea" stretch="0,1">
@@ -589,6 +492,7 @@
   </widget>
   <widget class="QStatusBar" name="statusbar"/>
  </widget>
+ <layoutdefault spacing="3" margin="3"/>
  <customwidgets>
   <customwidget>
    <class>MixerChannel</class>

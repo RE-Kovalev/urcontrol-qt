@@ -23,8 +23,6 @@ public:
     QPushButton* fxRecButton() const;
     StreamingEffects* standardEffect() const;
     StreamingEffects* secondStandardEffect() const;
-    StreamingEffects* streamingEffect() const;
-    void setStreamingVisible(bool visible);
 
 private:
     Ui::InputEffects *ui;

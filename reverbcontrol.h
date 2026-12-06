@@ -15,7 +15,9 @@ class ReverbControl : public QWidget
 {
     Q_OBJECT
 public:
-    explicit ReverbControl(QPushButton* sendButton, QWidget* parent = nullptr);
+    explicit ReverbControl(QWidget* parent = nullptr);
+
+    void setSendState(bool checked, bool enabled);
 
     void setTypeRange(int minimum, int maximum);
     void setTimeRange(int minimum, int maximum);
@@ -32,6 +34,7 @@ public:
     int type() const { return currentType; }
 
 signals:
+    void sendToggled(bool checked);
     void typeEdited(int type);
     void timeEdited(int raw);
     void editToggled(bool open);
@@ -42,6 +45,7 @@ private:
     QComboBox* typeBox;
     AudioKnob* timeKnob;
     QLabel* timeLabel;
+    QPushButton* sendButton;
     QPushButton* editButton;
 
     bool busy = false;

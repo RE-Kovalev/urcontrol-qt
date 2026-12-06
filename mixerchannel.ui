@@ -17,14 +17,7 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout">
      <item>
-      <widget class="AudioLevelMeter" name="levelMeter" native="true">
-       <property name="maximumSize">
-        <size>
-         <width>80</width>
-         <height>16777215</height>
-        </size>
-       </property>
-      </widget>
+      <widget class="AudioLevelMeter" name="levelMeter" native="true"/>
      </item>
      <item>
       <widget class="AudioFader" name="fader">
@@ -62,6 +55,7 @@
    </item>
   </layout>
  </widget>
+ <layoutdefault spacing="3" margin="3"/>
  <customwidgets>
   <customwidget>
    <class>AudioFader</class>

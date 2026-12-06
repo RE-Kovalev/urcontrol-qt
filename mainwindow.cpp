@@ -186,8 +186,8 @@ MainWindow::MainWindow(QWidget *parent)
     bind("ReverbMix", ui->REV_X3, 3);
     bind("MainMix", ui->Main3, 3);
 
-    bindReverbOutput();
     setupReverbControls();
+    bindReverbOutput();
     updateHeadphonesMix();
 
     configureStaticStreamingEffects();
@@ -849,6 +849,12 @@ void MainWindow::alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QH
 
     reverb->setSpacing(effects->spacing());
     mixer->setSpacing(effects->spacing());
+    QHBoxLayout* streaming = effects == ui->inputEffects3 ? ui->inputStreamingEffects3 : nullptr;
+    if (streaming)
+    {
+        streaming->setContentsMargins(0, 0, 0, 0);
+        streaming->setSpacing(effects->spacing());
+    }
     // Leave the HPF/phase and FX REC rows empty in the REV-X column.
     // Use the input layout's preferred row heights instead of theme-specific pixels.
     if (effects->count() > 0)
@@ -866,7 +872,9 @@ void MainWindow::alignInputColumns(QHBoxLayout* effects, QHBoxLayout* reverb, QH
     }
     for (int i = 0; i < effects->count(); ++i)
     {
-        QWidget* widgets[] = {effects->itemAt(i)->widget(), reverb->itemAt(i)->widget(), mixer->itemAt(i)->widget()};
+        QLayoutItem* streamingItem = streaming ? streaming->itemAt(i) : nullptr;
+        QWidget* widgets[] = {effects->itemAt(i)->widget(), reverb->itemAt(i)->widget(),
+                              mixer->itemAt(i)->widget(), streamingItem ? streamingItem->widget() : nullptr};
         int width = 0;
         for (QWidget* widget : widgets)
             if (widget)
@@ -929,6 +937,15 @@ void MainWindow::updateInputEffects(QHBoxLayout* area, int mix)
     if (initialization || !area || (mix != 1 && mix != 3))
         return;
 
+    if (mix == 3)
+    {
+        while (QLayoutItem* item = ui->inputStreamingEffects3->takeAt(0))
+        {
+            delete item->widget();
+            delete item;
+        }
+    }
+
     while (QLayoutItem* item = area->takeAt(0))
     {
         delete item->widget();
@@ -950,8 +967,7 @@ void MainWindow::updateInputEffects(QHBoxLayout* area, int mix)
         auto* block = new InputEffects(area->parentWidget());
         block->setObjectName(QStringLiteral("InputEffects%1_%2").arg(mix).arg(input + 1));
         block->setToolTip(tr("Input %1").arg(input + 1));
-        block->setStreamingVisible(mix == 3);
-        area->addWidget(block);
+        area->addWidget(block, 0, Qt::AlignTop);
 
         const uint8_t channel = static_cast<uint8_t>(input);
         const QString title = tr("Input %1").arg(input + 1);
@@ -1000,7 +1016,8 @@ void MainWindow::updateInputEffects(QHBoxLayout* area, int mix)
         if (mix != 3)
             continue;
 
-        auto* effect = block->streamingEffect();
+        auto* effect = new StreamingEffects(ui->inputStreamingEffects3->parentWidget());
+        ui->inputStreamingEffects3->addWidget(effect, 0, Qt::AlignBottom);
         effect->setObjectName(QStringLiteral("InputSE%1_%2").arg(mix).arg(input + 1));
         effect->setChannel(channel, title);
         effect->setToolTip(tr("Streaming effect - Input %1").arg(input + 1));
@@ -1946,8 +1963,9 @@ void MainWindow::bindReverbOutput()
 
     if (!parameter)
     {
-        ui->REV_X1Send->setEnabled(false);
-        ui->REV_X3Send->setEnabled(false);
+        for (const auto& control : reverbControls)
+            if (control)
+                control->setSendState(false, false);
         return;
     }
 
@@ -1992,13 +2010,9 @@ void MainWindow::bindReverbOutput()
         pollMixerControls();
     };
 
-    const QString tooltip = tr("REV-X: enable selects this MIX; disable mutes the return without changing the route.");
-    ui->REV_X1Send->setToolTip(tooltip);
-    ui->REV_X3Send->setToolTip(tooltip);
-
     connect(
-        ui->REV_X1Send,
-        &QPushButton::clicked,
+        reverbControls[0].data(),
+        &ReverbControl::sendToggled,
         this,
         [selectOutput](bool checked)
         {
@@ -2007,8 +2021,8 @@ void MainWindow::bindReverbOutput()
     );
 
     connect(
-        ui->REV_X3Send,
-        &QPushButton::clicked,
+        reverbControls[1].data(),
+        &ReverbControl::sendToggled,
         this,
         [selectOutput](bool checked)
         {
@@ -2023,23 +2037,20 @@ void MainWindow::setupReverbControls()
     // Keep the entire REV-X control in the effects area, above streaming
     // effects on Mix3, as in dspMixFx. The controls are created only once.
     ui->otherEffects1Area->setAlignment(ui->REV_XType1, Qt::AlignTop);
-    ui->otherStreamingEffects3Area->setAlignment(ui->REV_XType3, Qt::AlignTop);
-    struct ReverbAnchors
-    {
-        QPushButton* sendSwitch;
-        QWidget* container;
-    };
-    const ReverbAnchors anchors[] = {
-        {ui->REV_X1Send, ui->REV_XType1},
-        {ui->REV_X3Send, ui->REV_XType3},
-    };
+    ui->standardEffects3Area->setAlignment(ui->REV_XType3, Qt::AlignTop);
+    ui->inputEffects3->setContentsMargins(0, 0, 0, 0);
+    ui->inputStreamingEffects3->setContentsMargins(0, 0, 0, 0);
+    // The input and output streaming effects share the same grid row.
+    for (StreamingEffects* effect : {ui->DAWSE3, ui->MusicSE3, ui->VoiceSE3, ui->MainSE3})
+        ui->standardEffects3Area->setAlignment(effect, Qt::AlignBottom);
+    QWidget* const containers[] = {ui->REV_XType1, ui->REV_XType3};
     for (size_t i = 0; i < reverbControls.size(); i++)
     {
-        auto [sendSwitch, container] = anchors[i];
+        QWidget* container = containers[i];
         auto* column = new QVBoxLayout(container);
         column->setContentsMargins(0, 0, 0, 0);
         column->setSpacing(0);
-        auto* control = new ReverbControl(sendSwitch, container);
+        auto* control = new ReverbControl(container);
         column->addWidget(control);
 
         reverbControls[i] = control;
@@ -2404,12 +2415,10 @@ void MainWindow::updateReverbKnobsEnabled()
     const bool muteKnown3 = parameterKnown(kReverbMix3Mute, 0);
     const bool active1 = outputKnown && muteKnown1 && reverbOutputValue == kReverbOutputMix1 && reverbReturnEnabled[0];
     const bool active3 = outputKnown && muteKnown3 && reverbOutputValue == kReverbOutputMix3 && reverbReturnEnabled[1];
-    const QSignalBlocker block1(ui->REV_X1Send);
-    const QSignalBlocker block3(ui->REV_X3Send);
-    ui->REV_X1Send->setChecked(active1);
-    ui->REV_X3Send->setChecked(active3);
-    ui->REV_X1Send->setEnabled(outputKnown && muteKnown1 && !busy);
-    ui->REV_X3Send->setEnabled(outputKnown && muteKnown3 && !busy);
+    if (reverbControls[0])
+        reverbControls[0]->setSendState(active1, outputKnown && muteKnown1 && !busy);
+    if (reverbControls[1])
+        reverbControls[1]->setSendState(active3, outputKnown && muteKnown3 && !busy);
     // The existing return Mute controls share the same parameters.
     ui->REV_X1->setParameterKnown(MixerChannel::Control::Mute, connected && muteKnown1 && !busy);
     ui->REV_X3->setParameterKnown(MixerChannel::Control::Mute, connected && muteKnown3 && !busy);

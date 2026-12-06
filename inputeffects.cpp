@@ -37,13 +37,3 @@ StreamingEffects* InputEffects::secondStandardEffect() const
 {
     return ui->secondStandardEffect;
 }
-
-StreamingEffects* InputEffects::streamingEffect() const
-{
-    return ui->streamingEffect;
-}
-
-void InputEffects::setStreamingVisible(bool visible)
-{
-    ui->streamingEffect->setVisible(visible);
-}

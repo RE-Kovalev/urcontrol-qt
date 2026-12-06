@@ -143,6 +143,7 @@
    </item>
   </layout>
  </widget>
+ <layoutdefault spacing="3" margin="3"/>
  <customwidgets>
   <customwidget>
    <class>AudioLevelMeter</class>
