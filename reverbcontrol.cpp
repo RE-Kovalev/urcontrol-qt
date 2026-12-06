@@ -29,7 +29,7 @@ ReverbControl::ReverbControl(QPushButton* sendButton, QWidget* parent)
     timeKnob->setTracking(false);
 
     typeBox->setToolTip(tr("REV-X type. Changing it loads the type's preset on the device."));
-    timeKnob->setToolTip(tr("REV-X time. Delay is shown in milliseconds; reverb seconds are shown only for calibrated values."));
+    timeKnob->setToolTip(caption->text());
 
     editButton->setCheckable(true);
     // Match the two rows of the adjacent streaming effect controls.

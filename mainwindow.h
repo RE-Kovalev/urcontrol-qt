@@ -106,6 +106,7 @@ private:
     QPointer<RevXEditor> revxEditor;
     QPointer<ParameterReader> revxReader;
     QHash<uint16_t, int32_t> revxValues;
+    QSet<uint16_t> revxPendingReads;
     int revxType = -1;
     bool revxRefreshRequested = false;
     std::optional<ParameterReadRequest> revxWrite;
@@ -114,7 +115,9 @@ private:
     bool writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel = 0);
     void refreshReverbType();
     void queryReverbDetails(int type);
-    void startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType = false);
+    void startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType = false,
+                         bool blockHeader = true);
+    bool readPendingReverbChanges();
     void applyReverbValue(uint16_t id, int32_t value);
     void invalidateReverbValue(uint16_t id);
     void setReverbBusy(bool busy, bool blockHeader = true);

@@ -21,7 +21,8 @@ class ParameterReader : public QThread
     Q_OBJECT
 
 public:
-    ParameterReader(const QVector<ParameterReadRequest>& request, int timeoutMs, QObject* parent = nullptr);
+    ParameterReader(const QVector<ParameterReadRequest>& request, int timeoutMs, QObject* parent = nullptr,
+                    int timeoutRetries = 0);
 
 signals:
     // Index refers to the immutable binding snapshot used to start the thread.
@@ -33,6 +34,7 @@ protected:
 private:
     QVector<ParameterReadRequest> request;
     int timeoutMs;
+    int timeoutRetries;
 };
 
 #endif // PARAMETERREADER_H

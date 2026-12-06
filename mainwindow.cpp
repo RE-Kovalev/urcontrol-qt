@@ -87,6 +87,7 @@ static QString devicesConfigPath()
 }
 constexpr int kMaxInputs = 6;
 constexpr int kInitialReadTimeoutMs = 700;
+constexpr int kReverbTimeoutRetries = 2;
 constexpr int kPortProbeTimeoutMs = 500;
 
 // The shared REV-X addresses and Delay are global, channel zero.
@@ -468,6 +469,7 @@ void MainWindow::finishDisconnect()
 
     revxType = -1;
     revxValues.clear();
+    revxPendingReads.clear();
     revxWrite.reset();
     revxRefreshRequested = false;
     knownParameters.clear();
@@ -2151,16 +2153,16 @@ void MainWindow::applyReverbValue(uint16_t id, int32_t value)
     revxValues.insert(id, value);
     if (revxEditor)
         revxEditor->applyIncomingParameter(id, value);
-    // TIME and ROOM SIZE form one display value. Reapply both cached values
-    // after either one arrives; never combine a previous preset with a new one.
+    // Only TIME and ROOM SIZE affect the main REV-X controls. Other
+    // parameters need not redraw them.
+    const uint16_t timeId = revxType == ParamConvert::Delay ? kDelayTime : kReverbTime;
     for (const QPointer<ReverbControl>& control : reverbControls)
         if (control)
         {
-            const uint16_t timeId = revxType == ParamConvert::Delay ? kDelayTime : kReverbTime;
-            if (revxValues.contains(timeId))
-                control->setTime(revxValues.value(timeId));
-            if (revxType != ParamConvert::Delay && revxValues.contains(kRoomSize))
-                control->setRoomSize(revxValues.value(kRoomSize));
+            if (id == timeId)
+                control->setTime(value);
+            else if (id == kRoomSize && revxType != ParamConvert::Delay)
+                control->setRoomSize(value);
         }
 }
 
@@ -2209,6 +2211,7 @@ void MainWindow::refreshReverbType()
         return;
     setRevXEditorOpen(false);
     revxValues.clear();
+    revxPendingReads.clear();
     for (const QPointer<ReverbControl>& control : reverbControls)
         if (control)
             control->invalidateTime();
@@ -2228,7 +2231,48 @@ void MainWindow::onReverbChange(uint16_t id, int32_t value)
 {
     if (revxWrite && revxWrite->id == id && revxWrite->writeValue == value)
         return; // A possible echo of our own Change; Query still confirms it.
-    refreshReverbType();
+
+    if (id == kReverbType)
+    {
+        refreshReverbType();
+        return;
+    }
+
+    if (revxType < 0 || revxRefreshRequested || !isReverbParameter(id)
+        || ((revxType == ParamConvert::Delay) != (id >= kDelayStereo)))
+        return;
+
+    // Confirm only the affected parameters. Coalesce changes that arrive
+    // while another read/write transaction is running.
+    revxPendingReads.insert(id);
+    if (id == kReverbTime || id == kRoomSize)
+    {
+        revxPendingReads.insert(kReverbTime);
+        revxPendingReads.insert(kRoomSize);
+    }
+    readPendingReverbChanges();
+}
+
+bool MainWindow::readPendingReverbChanges()
+{
+    if (revxReader || reader || revxRefreshRequested || revxType < 0
+        || disconnectRequested || !Device::get() || revxPendingReads.isEmpty())
+        return false;
+
+    QVector<ParameterReadRequest> requests;
+    for (uint16_t id : revxPendingReads)
+        if ((revxType == ParamConvert::Delay) == (id >= kDelayStereo))
+            requests.push_back({id, 0});
+    revxPendingReads.clear();
+    if (requests.isEmpty())
+        return false;
+
+    std::sort(requests.begin(), requests.end(), [](const ParameterReadRequest& a, const ParameterReadRequest& b)
+    {
+        return a.id < b.id;
+    });
+    startReverbRead(requests, false, false);
+    return true;
 }
 
 void MainWindow::queryReverbDetails(int type)
@@ -2251,10 +2295,12 @@ void MainWindow::queryReverbDetails(int type)
     else
         for (const char* name : reverbNames)
             append(name);
+    // A full detail read supersedes changes queued before it starts.
+    revxPendingReads.clear();
     startReverbRead(requests);
 }
 
-void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType)
+void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType, bool blockHeader)
 {
     if (revxReader || !Device::get() || disconnectRequested)
         return;
@@ -2264,13 +2310,14 @@ void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, 
         return;
     }
     // Ordinary parameter writes must not flash the permanent type/edit row.
-    // Type switches and initial detail reads still lock the header.
-    setReverbBusy(true, readsType || !requests.first().writeValue.has_value());
+    // Type switches and initial detail reads still lock the header;
+    // targeted external readbacks keep it stable as well.
+    setReverbBusy(true, readsType || (blockHeader && !requests.first().writeValue.has_value()));
     revxWrite.reset();
     if (requests.first().writeValue)
         revxWrite = requests.first();
 
-    auto* worker = new ParameterReader(requests, kInitialReadTimeoutMs, this);
+    auto* worker = new ParameterReader(requests, kInitialReadTimeoutMs, this, kReverbTimeoutRetries);
     revxReader = worker;
     connect(worker, &ParameterReader::parameterRead, this, [this, requests](int index, int result, int value)
     {
@@ -2283,12 +2330,17 @@ void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, 
             disconnectDevice();
             return;
         }
+        // A newer external Change has queued another Query for this ID.
+        // Do not publish a potentially stale value from the older request.
+        if (revxPendingReads.contains(request.id))
+            return;
         if (result != URC_OK || !parameter || value < parameter->minimum || value > parameter->maximum)
         {
             if (request.id == kReverbType)
             {
                 revxType = -1;
                 revxValues.clear();
+                revxPendingReads.clear();
                 for (const QPointer<ReverbControl>& control : reverbControls)
                     if (control)
                         control->reset();
@@ -2318,7 +2370,7 @@ void MainWindow::startReverbRead(const QVector<ParameterReadRequest>& requests, 
         }
         else if (readsType && revxType >= 0)
             queryReverbDetails(revxType);
-        else
+        else if (!readPendingReverbChanges())
             setReverbBusy(false);
     });
     connect(worker, &QThread::finished, worker, &QObject::deleteLater);

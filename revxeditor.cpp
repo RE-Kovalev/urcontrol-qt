@@ -45,9 +45,9 @@ RevXEditor::RevXEditor(int type, QWidget* parent)
     {
         addDial(grid, 0, 0, "ReverbTime", tr("TIME"), [this](int raw) { return timeText(raw); });
         addDial(grid, 0, 1, "InitialDelay", tr("INITIAL DELAY"), ParamConvert::initialDelayText);
-        addDial(grid, 0, 2, "Decay", tr("DECAY"));
-        addDial(grid, 0, 3, "RoomSize", tr("ROOM SIZE"));
-        addDial(grid, 0, 4, "Diffusion", tr("DIFFUSION"));
+        addDial(grid, 0, 2, "Decay", tr("DECAY"), integerValue);
+        addDial(grid, 0, 3, "RoomSize", tr("ROOM SIZE"), integerValue);
+        addDial(grid, 0, 4, "Diffusion", tr("DIFFUSION"), integerValue);
         addDial(grid, 1, 0, "HPF", tr("HPF"), ParamConvert::reverbFrequencyText);
         addDial(grid, 1, 1, "LPF", tr("LPF"), ParamConvert::reverbFrequencyText);
         addDial(grid, 1, 2, "HiRatio", tr("HI RATIO"), ParamConvert::reverbRatioText);
@@ -80,6 +80,8 @@ void RevXEditor::addDial(QGridLayout* grid, int row, int column, const char* nam
         dial->setToolTip(QStringLiteral("64:0; 80:16; 127:63"));
     if (qstrcmp(name, "ReverbTime") == 0)
     {
+        // The catalog's fixed time examples ignore ROOM SIZE.
+        dial->setToolTip(caption);
         timeValue = value;
         requireKnown(dial, "RoomSize");
     }
