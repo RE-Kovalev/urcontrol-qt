@@ -24,7 +24,7 @@ MixerChannel::MixerChannel(QWidget *parent)
             this, [this](int value)
             {
                 if (!Device::get()
-                ||  !faderParameter)
+                ||  !faderParameter || !ui->fader->isEnabled())
                     return;
 
                 const int result = urc_change_parameter(Device::get(), faderParameter->id, value, channel);
@@ -37,7 +37,7 @@ MixerChannel::MixerChannel(QWidget *parent)
             this, [this](int value)
             {
                 if (!Device::get()
-                ||  !PANParameter)
+                ||  !PANParameter || !ui->PAN->isEnabled())
                     return;
 
                 const int result = urc_change_parameter(Device::get(), PANParameter->id, value, channel);
@@ -49,7 +49,7 @@ MixerChannel::MixerChannel(QWidget *parent)
             this, [this](bool muted)
             {
                 if (!Device::get()
-                ||  !muteParameter)
+                ||  !muteParameter || !ui->muteCheckBox->isEnabled())
                     return;
 
                 const int result = urc_change_parameter(Device::get(), muteParameter->id, muted ? 0 : 1, channel);
@@ -62,7 +62,7 @@ MixerChannel::MixerChannel(QWidget *parent)
             this, [this](bool solo)
             {
                 if (!Device::get()
-                ||  !soloParameter)
+                ||  !soloParameter || !ui->soloCheckBox->isEnabled())
                     return;
 
                 const int result = urc_change_parameter(Device::get(), soloParameter->id, solo ? 1 : 0, channel);
@@ -174,7 +174,22 @@ void MixerChannel::setPANValue(int32_t value)
 
 void MixerChannel::setFaderDisabled(bool value)
 {
-    ui->fader->setDisabled(value);
+    faderHardwareDisabled = value;
+    ui->fader->setEnabled(faderKnown && !faderHardwareDisabled);
+}
+
+void MixerChannel::setParameterKnown(Control control, bool known)
+{
+    switch (control)
+    {
+    case Control::Fader:
+        faderKnown = known;
+        ui->fader->setEnabled(known && !faderHardwareDisabled);
+        break;
+    case Control::Mute: ui->muteCheckBox->setEnabled(known); break;
+    case Control::Solo: ui->soloCheckBox->setEnabled(known); break;
+    case Control::Pan: ui->PAN->setEnabled(known); break;
+    }
 }
 
 void MixerChannel::setMono(bool mono)

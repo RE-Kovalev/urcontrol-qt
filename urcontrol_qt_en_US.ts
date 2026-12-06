@@ -981,253 +981,298 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="39"/>
+        <location filename="mainwindow.ui" line="43"/>
         <source>Device:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="49"/>
+        <location filename="mainwindow.ui" line="53"/>
         <source>Port:</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="59"/>
+        <location filename="mainwindow.ui" line="63"/>
         <source>Refresh</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="66"/>
+        <location filename="mainwindow.ui" line="70"/>
         <source>autoconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="76"/>
-        <location filename="mainwindow.cpp" line="378"/>
+        <location filename="mainwindow.ui" line="80"/>
+        <location filename="mainwindow.cpp" line="493"/>
         <source>Connect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="92"/>
+        <location filename="mainwindow.ui" line="96"/>
         <source>Mix1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="113"/>
+        <location filename="mainwindow.ui" line="117"/>
         <source>Input effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="140"/>
-        <location filename="mainwindow.ui" line="271"/>
-        <location filename="mainwindow.ui" line="380"/>
-        <location filename="mainwindow.ui" line="503"/>
+        <location filename="mainwindow.ui" line="177"/>
+        <location filename="mainwindow.ui" line="308"/>
+        <location filename="mainwindow.ui" line="427"/>
+        <location filename="mainwindow.ui" line="550"/>
         <source>REV-X</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="175"/>
-        <location filename="mainwindow.ui" line="415"/>
+        <location filename="mainwindow.ui" line="153"/>
+        <location filename="mainwindow.ui" line="403"/>
+        <source>⏻</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.ui" line="156"/>
+        <location filename="mainwindow.ui" line="406"/>
         <source>REV-X Send</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="182"/>
-        <location filename="mainwindow.ui" line="422"/>
+        <location filename="mainwindow.ui" line="219"/>
+        <location filename="mainwindow.ui" line="469"/>
         <source>Headphones</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="193"/>
+        <location filename="mainwindow.ui" line="230"/>
         <source>Channel mix</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="216"/>
-        <location filename="mainwindow.ui" line="452"/>
-        <location filename="mainwindow.cpp" line="685"/>
+        <location filename="mainwindow.ui" line="253"/>
+        <location filename="mainwindow.ui" line="499"/>
+        <location filename="mainwindow.cpp" line="810"/>
         <source>DAW</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="233"/>
-        <location filename="mainwindow.ui" line="469"/>
-        <location filename="mainwindow.cpp" line="685"/>
+        <location filename="mainwindow.ui" line="270"/>
+        <location filename="mainwindow.ui" line="516"/>
+        <location filename="mainwindow.cpp" line="810"/>
         <source>Music</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="250"/>
-        <location filename="mainwindow.ui" line="486"/>
-        <location filename="mainwindow.cpp" line="685"/>
+        <location filename="mainwindow.ui" line="287"/>
+        <location filename="mainwindow.ui" line="533"/>
+        <location filename="mainwindow.cpp" line="810"/>
         <source>Voice</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="288"/>
-        <location filename="mainwindow.ui" line="520"/>
-        <location filename="mainwindow.cpp" line="705"/>
+        <location filename="mainwindow.ui" line="325"/>
+        <location filename="mainwindow.ui" line="567"/>
+        <location filename="mainwindow.cpp" line="830"/>
         <source>Main</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="309"/>
+        <location filename="mainwindow.ui" line="346"/>
         <source>Mix3</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="330"/>
+        <location filename="mainwindow.ui" line="367"/>
         <source>Input / Streaming effects</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.ui" line="433"/>
+        <location filename="mainwindow.ui" line="480"/>
         <source>Channel mixer</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="114"/>
-        <location filename="mainwindow.cpp" line="379"/>
+        <location filename="mainwindow.cpp" line="171"/>
+        <location filename="mainwindow.cpp" line="494"/>
         <source>Disconnected</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="187"/>
-        <location filename="mainwindow.cpp" line="192"/>
+        <location filename="mainwindow.cpp" line="249"/>
+        <location filename="mainwindow.cpp" line="254"/>
         <source>Devices configuration</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="187"/>
+        <location filename="mainwindow.cpp" line="249"/>
         <source>File ./devices.ini don&apos;t exists</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="192"/>
+        <location filename="mainwindow.cpp" line="254"/>
         <source>Devices is not found in ./devices.ini</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="318"/>
-        <location filename="mainwindow.cpp" line="319"/>
+        <location filename="mainwindow.cpp" line="387"/>
+        <location filename="mainwindow.cpp" line="388"/>
+        <location filename="mainwindow.cpp" line="399"/>
         <source>Connection error</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="327"/>
+        <location filename="mainwindow.cpp" line="412"/>
         <source>Disconnect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="328"/>
+        <location filename="mainwindow.cpp" line="413"/>
         <source>Connected: </source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="350"/>
+        <location filename="mainwindow.cpp" line="451"/>
         <source>Stopping parameter read...</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="608"/>
+        <location filename="mainwindow.cpp" line="733"/>
         <source>Both Ducker DSP slots are already in use.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="645"/>
+        <location filename="mainwindow.cpp" line="770"/>
         <source>Only two of DAW, Music and Voice can use Ducker simultaneously.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="683"/>
-        <location filename="mainwindow.cpp" line="704"/>
-        <location filename="mainwindow.cpp" line="716"/>
-        <location filename="mainwindow.cpp" line="806"/>
-        <location filename="mainwindow.cpp" line="807"/>
+        <location filename="mainwindow.cpp" line="808"/>
+        <location filename="mainwindow.cpp" line="829"/>
+        <location filename="mainwindow.cpp" line="943"/>
+        <location filename="mainwindow.cpp" line="944"/>
         <source>No Effect</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="608"/>
-        <location filename="mainwindow.cpp" line="645"/>
-        <location filename="mainwindow.cpp" line="683"/>
+        <location filename="mainwindow.cpp" line="733"/>
+        <location filename="mainwindow.cpp" line="770"/>
+        <location filename="mainwindow.cpp" line="808"/>
         <source>Ducker</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="704"/>
+        <location filename="mainwindow.cpp" line="400"/>
+        <source>%1 did not answer a mixer query.
+
+Select the mixer control port (usually &quot;… MIDI 2&quot;), not the DIN MIDI port, and make sure no other program is using it.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="404"/>
+        <source>No reply from mixer control port</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="829"/>
         <source>M.B.Comp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Ch.Strip</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Clean</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Crunch</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Lead</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Drive</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="806"/>
+        <location filename="mainwindow.cpp" line="943"/>
         <source>Pitch Fix</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="807"/>
+        <location filename="mainwindow.cpp" line="944"/>
         <source>Gate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="807"/>
+        <location filename="mainwindow.cpp" line="944"/>
         <source>Comp</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="813"/>
-        <location filename="mainwindow.cpp" line="818"/>
-        <location filename="mainwindow.cpp" line="934"/>
+        <location filename="mainwindow.cpp" line="950"/>
+        <location filename="mainwindow.cpp" line="955"/>
+        <location filename="mainwindow.cpp" line="1071"/>
         <source>Input %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="824"/>
+        <location filename="mainwindow.cpp" line="961"/>
         <source>High-pass filter is unavailable on this input</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="853"/>
+        <location filename="mainwindow.cpp" line="990"/>
         <source>%1 (FX %2)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="855"/>
+        <location filename="mainwindow.cpp" line="992"/>
         <source>Standard effect %1 - Input %2</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="867"/>
+        <location filename="mainwindow.cpp" line="1004"/>
         <source>Streaming effect - Input %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mainwindow.cpp" line="1040"/>
+        <location filename="mainwindow.cpp" line="1240"/>
         <source>Connected: no parameters to read</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1368"/>
+        <source>Initial read incomplete: %1 of %2 parameters failed. Unread controls are disabled.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1993"/>
+        <source>REV-X: enable selects this MIX; disable mutes the return without changing the route.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1886"/>
+        <location filename="mainwindow.cpp" line="2298"/>
+        <source>REV-X parameter %1 could not be confirmed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1890"/>
+        <location filename="mainwindow.cpp" line="2302"/>
+        <source>REV-X parameter %1 differs from the requested value.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="mainwindow.cpp" line="1371"/>
+        <source>Connected</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1246,6 +1291,34 @@
     <message>
         <location filename="mixerchannel.ui" line="57"/>
         <source>Solo</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ParamConvert</name>
+    <message>
+        <location filename="paramconvert.cpp" line="150"/>
+        <source>Hall</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="paramconvert.cpp" line="151"/>
+        <source>Room</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="paramconvert.cpp" line="152"/>
+        <source>Plate</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="paramconvert.cpp" line="153"/>
+        <source>Delay</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="paramconvert.cpp" line="154"/>
+        <source>Type %1</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
@@ -1466,6 +1539,107 @@
     </message>
 </context>
 <context>
+    <name>RevXEditor</name>
+    <message>
+        <location filename="revxeditor.cpp" line="29"/>
+        <source>REV-X - %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="37"/>
+        <source>Stereo</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="40"/>
+        <source>DELAY TIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="41"/>
+        <source>FEEDBACK</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="42"/>
+        <source>HIGH RATIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="46"/>
+        <source>TIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="47"/>
+        <source>INITIAL DELAY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="48"/>
+        <source>DECAY</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="49"/>
+        <source>ROOM SIZE</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="50"/>
+        <source>DIFFUSION</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="51"/>
+        <source>HPF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="52"/>
+        <source>LPF</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="53"/>
+        <source>HI RATIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="54"/>
+        <source>LOW RATIO</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="revxeditor.cpp" line="55"/>
+        <source>LOW FREQ</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>ReverbControl</name>
+    <message>
+        <location filename="reverbcontrol.cpp" line="24"/>
+        <source>TIME</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="reverbcontrol.cpp" line="31"/>
+        <source>REV-X type. Changing it loads the type&apos;s preset on the device.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="reverbcontrol.cpp" line="32"/>
+        <source>REV-X time. Delay is shown in milliseconds; reverb seconds are shown only for calibrated values.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location filename="reverbcontrol.cpp" line="40"/>
+        <source>Edit REV-X parameters</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
     <name>StandardEffectEditor</name>
     <message>
         <location filename="standardeffecteditor.cpp" line="84"/>
@@ -1630,7 +1804,7 @@
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mbcompressor.cpp" line="118"/>
+        <location filename="mbcompressor.cpp" line="117"/>
         <source>M.B.Comp - %1</source>
         <translation type="unfinished"></translation>
     </message>

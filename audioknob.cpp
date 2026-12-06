@@ -14,6 +14,7 @@
 AudioKnob::AudioKnob(QWidget *parent)
     : QDial(parent)
 {
+    setFocusPolicy(Qt::NoFocus);
     setNotchesVisible(false);
     setWrapping(false);
     setRange(0, 100);

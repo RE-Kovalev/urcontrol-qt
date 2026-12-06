@@ -6,6 +6,8 @@
 #include <QHBoxLayout>
 #include <QTimer>
 #include <QVector>
+#include <QHash>
+#include <QSet>
 #include <array>
 
 #include <urcontrol.h>
@@ -14,6 +16,8 @@
 #include "audioknob.h"
 
 class StreamingEffects;
+class ReverbControl;
+class RevXEditor;
 class QPushButton;
 
 QT_BEGIN_NAMESPACE
@@ -62,6 +66,10 @@ private:
     };
 
     QVector<ParameterBinding> bindings;
+    QSet<quint32> knownParameters;
+    bool parameterKnown(uint16_t id, uint8_t channel) const;
+    bool parameterKnown(const char* name, uint8_t channel = 0) const;
+    void refreshReadAvailability();
     QPointer<ParameterReader> reader;
     bool disconnectRequested = false;
     int readSucceeded = 0;
@@ -73,7 +81,7 @@ private:
     QTimer controlPollTimer;
     QPointer<ParameterReader> controlPollReader;
 
-    void pollSoloMute();
+    void pollMixerControls();
 
     QVector<QPointer<MixerChannel>> meterChannels[3];
 
@@ -89,6 +97,31 @@ private:
     void updateDuckerState(int source);
 
     int reverbOutputValue = -1;
+    std::array<bool, 2> reverbReturnEnabled{{false, false}};
+    std::optional<ParameterReadRequest> pendingReverbSwitch;
+    std::optional<ParameterReadRequest> reverbSwitchFollowup;
+
+    // REV-X type/TIME controls, one per mixer tab, bound to the same device values.
+    std::array<QPointer<ReverbControl>, 2> reverbControls;
+    QPointer<RevXEditor> revxEditor;
+    QPointer<ParameterReader> revxReader;
+    QHash<uint16_t, int32_t> revxValues;
+    QSet<uint16_t> revxPendingReads;
+    int revxType = -1;
+    bool revxRefreshRequested = false;
+    std::optional<ParameterReadRequest> revxWrite;
+    void setupReverbControls();
+    void setRevXEditorOpen(bool open);
+    bool writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel = 0);
+    void refreshReverbType();
+    void queryReverbDetails(int type);
+    void startReverbRead(const QVector<ParameterReadRequest>& requests, bool readsType = false,
+                         bool blockHeader = true);
+    bool readPendingReverbChanges();
+    void applyReverbValue(uint16_t id, int32_t value);
+    void invalidateReverbValue(uint16_t id);
+    void setReverbBusy(bool busy, bool blockHeader = true);
+    void onReverbChange(uint16_t id, int32_t value);
 
     void setReverbOutputValue(int32_t value);
     void setInputReverbSendValue(int input, int32_t value);
@@ -101,6 +134,7 @@ private:
     void refreshPorts();
     void saveLastSelection();
     void connectDevice();
+    bool verifyControlPort();
     void disconnectDevice();
     void updateMixerInputs(QHBoxLayout* inputChannels, int mix);
     void updateMixerRevs(QHBoxLayout* inputChannels, int mix);
@@ -129,6 +163,5 @@ private:
 
     void applyIncomingParameter(uint16_t id, uint8_t channel, int32_t value);
 
-    void hideRetainSizeW(QWidget* widget);
 };
 #endif // MAINWINDOW_H

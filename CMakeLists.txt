@@ -94,6 +94,9 @@ if(${QT_VERSION_MAJOR} GREATER_EQUAL 6)
         compressor.h compressor.cpp compressor.ui
         ducker.h ducker.cpp ducker.ui
         mbcompressor.h mbcompressor.cpp mbcompressor.ui
+        paramconvert.h paramconvert.cpp
+        reverbcontrol.h reverbcontrol.cpp
+        revxeditor.h revxeditor.cpp
         resources.qrc
 
 

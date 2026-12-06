@@ -40,6 +40,7 @@ public:
     void setPANVisible(bool visibility);
 
     void setFaderDisabled(bool value);
+    void setParameterKnown(Control control, bool known);
 signals:
     void parameterWriteFailed(int error);
 
@@ -51,6 +52,8 @@ private:
     const urc_parameter* soloParameter = nullptr;
     const urc_parameter* PANParameter = nullptr;
     uint8_t channel = 0;
+    bool faderKnown = false;
+    bool faderHardwareDisabled = false;
 };
 
 #endif // MIXERCHANNEL_H
