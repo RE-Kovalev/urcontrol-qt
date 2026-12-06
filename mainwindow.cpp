@@ -2148,7 +2148,7 @@ void MainWindow::applyReverbValue(uint16_t id, int32_t value)
 bool MainWindow::writeParameter(const urc_parameter* parameter, int32_t value, uint8_t channel)
 {
     if (!parameter || !Device::get() || disconnectRequested || reader || revxReader || channel != 0
-        || revxType < 0 || parameter->id == kDelayStereo || !isReverbParameter(parameter->id))
+        || revxType < 0 || !isReverbParameter(parameter->id))
         return false;
 
     const uint16_t id = parameter->id;

@@ -70,7 +70,7 @@ namespace EffectProtocol
                 return QStringLiteral("%1 ms").arg(QString::number(point.milliseconds, 'f', point.precision));
 
         // Only measured points are exact. Other positions are interpolated on a
-        // logarithmic scale and explicitly marked approximate until verified.
+        // logarithmic scale until verified.
         for (std::size_t index = 1; index < N; ++index)
         {
             const TimePoint& left = points[index - 1];
@@ -80,7 +80,7 @@ namespace EffectProtocol
             {
                 const double t = static_cast<double>(value - left.code) / static_cast<double>(right.code - left.code);
                 const double ms = std::exp(std::log(left.milliseconds) + t * (std::log(right.milliseconds) - std::log(left.milliseconds)));
-                return QStringLiteral("≈%1 ms").arg(QString::number(ms, 'f', precision));
+                return QStringLiteral("%1 ms").arg(QString::number(ms, 'f', precision));
             }
         }
         return QStringLiteral("raw %1").arg(value);

@@ -36,11 +36,10 @@ RevXEditor::RevXEditor(int type, QWidget* parent)
     {
         auto* stereo = new QCheckBox(tr("Stereo"), this);
         grid->addWidget(stereo, 0, 0);
-        // Display only: the UR22C capture never writes ID 258.
-        bindToggle(stereo, "Stereo", false, true);
+        bindToggle(stereo, "Stereo");
         addDial(grid, 1, 0, "DelayTime", tr("DELAY TIME"), ParamConvert::delayTimeText);
-        addDial(grid, 1, 1, "Feedback", tr("FEEDBACK"));
-        addDial(grid, 1, 2, "HighRatio", tr("HIGH RATIO"));
+        addDial(grid, 1, 1, "Feedback", tr("FEEDBACK"), ParamConvert::delayFeedbackText);
+        addDial(grid, 1, 2, "HighRatio", tr("HIGH RATIO"), ParamConvert::reverbRatioText);
     }
     else
     {
@@ -51,8 +50,8 @@ RevXEditor::RevXEditor(int type, QWidget* parent)
         addDial(grid, 0, 4, "Diffusion", tr("DIFFUSION"));
         addDial(grid, 1, 0, "HPF", tr("HPF"), ParamConvert::reverbFrequencyText);
         addDial(grid, 1, 1, "LPF", tr("LPF"), ParamConvert::reverbFrequencyText);
-        addDial(grid, 1, 2, "HiRatio", tr("HI RATIO"));
-        addDial(grid, 1, 3, "LowRatio", tr("LOW RATIO"));
+        addDial(grid, 1, 2, "HiRatio", tr("HI RATIO"), ParamConvert::reverbRatioText);
+        addDial(grid, 1, 3, "LowRatio", tr("LOW RATIO"), ParamConvert::reverbRatioText);
         addDial(grid, 1, 4, "LowFreq", tr("LOW FREQ"), ParamConvert::reverbFrequencyText);
     }
 
@@ -76,6 +75,9 @@ void RevXEditor::addDial(QGridLayout* grid, int row, int column, const char* nam
     grid->addLayout(cell, row, column);
 
     bindDial(dial, value, name, std::move(formatter));
+    // The catalog's Feedback description has an incorrect midpoint (80:15).
+    if (type == ParamConvert::Delay && qstrcmp(name, "Feedback") == 0)
+        dial->setToolTip(QStringLiteral("64:0; 80:16; 127:63"));
     if (qstrcmp(name, "ReverbTime") == 0)
     {
         timeValue = value;

@@ -44,13 +44,12 @@ namespace
         {107, 7500.0}, {108, 8000.0}
     };
 
-    QString displayFrequency(double hertz, bool approximate)
+    QString displayFrequency(double hertz)
     {
-        const QString prefix = approximate ? QStringLiteral("≈") : QString();
         if (hertz >= 1000.0)
-            return QStringLiteral("%1%2 kHz").arg(prefix, QString::number(hertz / 1000.0, 'f', 2));
+            return QStringLiteral("%1 kHz").arg(QString::number(hertz / 1000.0, 'f', 2));
         const int precision = hertz == std::floor(hertz) ? 0 : 1;
-        return QStringLiteral("%1%2 Hz").arg(prefix, QString::number(hertz, 'f', precision));
+        return QStringLiteral("%1 Hz").arg(QString::number(hertz, 'f', precision));
     }
 
     QString frequencyValue(int32_t value, int minimum, int maximum,
@@ -61,13 +60,13 @@ namespace
             return QStringLiteral("raw %1").arg(value);
 
         if (value == minimum)
-            return displayFrequency(minimumHz, false);
+            return displayFrequency(minimumHz);
         if (value == maximum)
-            return displayFrequency(maximumHz, false);
+            return displayFrequency(maximumHz);
 
         for (const FrequencyPoint& point : frequencyPoints)
             if (value == point.code)
-                return displayFrequency(point.hertz, false);
+                return displayFrequency(point.hertz);
 
         for (std::size_t index = 1; index < sizeof(frequencyPoints) / sizeof(frequencyPoints[0]); index++)
         {
@@ -78,7 +77,7 @@ namespace
             {
                 const double t = static_cast<double>(value - left.code) / (right.code - left.code);
                 const double hertz = std::exp(std::log(left.hertz) + t * (std::log(right.hertz) - std::log(left.hertz)));
-                return displayFrequency(hertz, true);
+                return displayFrequency(hertz);
             }
         }
         return QStringLiteral("raw %1").arg(value);
@@ -99,7 +98,7 @@ namespace
             // The two measured endpoints differ by 41 dB over 42 codes.
             // Exact intermediate steps are not yet known.
             const double decibels = -23.0 + (value - 14) * (41.0 / 42.0);
-            return QStringLiteral("≈%1 dB").arg(QString::number(decibels, 'f', 1));
+            return QStringLiteral("%1 dB").arg(QString::number(decibels, 'f', 1));
         }
         return QStringLiteral("raw %1").arg(value);
     }

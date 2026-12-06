@@ -1302,27 +1302,27 @@ Select the mixer control port (usually &quot;… MIDI 2&quot;), not the DIN MIDI
 <context>
     <name>ParamConvert</name>
     <message>
-        <location filename="paramconvert.cpp" line="111"/>
+        <location filename="paramconvert.cpp" line="150"/>
         <source>Hall</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="112"/>
+        <location filename="paramconvert.cpp" line="151"/>
         <source>Room</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="113"/>
+        <location filename="paramconvert.cpp" line="152"/>
         <source>Plate</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="114"/>
+        <location filename="paramconvert.cpp" line="153"/>
         <source>Delay</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="paramconvert.cpp" line="115"/>
+        <location filename="paramconvert.cpp" line="154"/>
         <source>Type %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1556,67 +1556,67 @@ Select the mixer control port (usually &quot;… MIDI 2&quot;), not the DIN MIDI
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="41"/>
+        <location filename="revxeditor.cpp" line="40"/>
         <source>DELAY TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="42"/>
+        <location filename="revxeditor.cpp" line="41"/>
         <source>FEEDBACK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="43"/>
+        <location filename="revxeditor.cpp" line="42"/>
         <source>HIGH RATIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="47"/>
+        <location filename="revxeditor.cpp" line="46"/>
         <source>TIME</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="48"/>
+        <location filename="revxeditor.cpp" line="47"/>
         <source>INITIAL DELAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="49"/>
+        <location filename="revxeditor.cpp" line="48"/>
         <source>DECAY</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="50"/>
+        <location filename="revxeditor.cpp" line="49"/>
         <source>ROOM SIZE</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="51"/>
+        <location filename="revxeditor.cpp" line="50"/>
         <source>DIFFUSION</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="52"/>
+        <location filename="revxeditor.cpp" line="51"/>
         <source>HPF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="53"/>
+        <location filename="revxeditor.cpp" line="52"/>
         <source>LPF</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="54"/>
+        <location filename="revxeditor.cpp" line="53"/>
         <source>HI RATIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="55"/>
+        <location filename="revxeditor.cpp" line="54"/>
         <source>LOW RATIO</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="revxeditor.cpp" line="56"/>
+        <location filename="revxeditor.cpp" line="55"/>
         <source>LOW FREQ</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1809,7 +1809,7 @@ Select the mixer control port (usually &quot;… MIDI 2&quot;), not the DIN MIDI
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mbcompressor.cpp" line="118"/>
+        <location filename="mbcompressor.cpp" line="117"/>
         <source>M.B.Comp - %1</source>
         <translation type="unfinished"></translation>
     </message>
