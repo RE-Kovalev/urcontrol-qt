@@ -7,7 +7,7 @@
     <x>0</x>
     <y>0</y>
     <width>945</width>
-    <height>835</height>
+    <height>880</height>
    </rect>
   </property>
   <property name="windowTitle">
@@ -107,7 +107,7 @@
              <x>0</x>
              <y>0</y>
              <width>903</width>
-             <height>708</height>
+             <height>753</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_5" stretch="0,0,1">
@@ -309,7 +309,7 @@
              <x>0</x>
              <y>0</y>
              <width>903</width>
-             <height>708</height>
+             <height>753</height>
             </rect>
            </property>
            <layout class="QVBoxLayout" name="verticalLayout_2" stretch="0,0,1">
